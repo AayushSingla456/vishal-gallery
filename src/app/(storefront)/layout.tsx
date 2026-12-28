@@ -1,3 +1,4 @@
+import Pointer from "@/components/Pointer";
 import Link from "next/link";
 import { settings } from "@/lib/catalogue";
 import { formatPhone } from "@/lib/showroom";
@@ -19,6 +20,7 @@ export default async function Layout({
   const s = await settings();
   return (
     <div className="store">
+      <Pointer />
       <header className="mast">
         <Link className="brand" href="/">
           <svg
@@ -85,6 +87,7 @@ export default async function Layout({
           Vishal Gallery
         </Link>
         <span>Faridabad, Haryana</span>
+        <a href="/furniture-credits.txt">Furniture credits</a>
         <Link href="/privacy-policy">Privacy policy</Link>
       </footer>
     </div>

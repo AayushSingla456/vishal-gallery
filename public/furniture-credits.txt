@@ -1,0 +1,11 @@
+Furniture credits
+
+The seven-seat living room is a demonstration arrangement.
+
+Beige Sofa by Scopia Visual Interfaces Systems, s.l. (http://www.scopia.es) via Sweet Home 3D (https://www.sweethome3d.com/free-3d-models/), Creative Commons Attribution 3.0 Unported (https://creativecommons.org/licenses/by/3.0/). Converted OBJ to GLB, aligned the meshes, added texture coordinates and ambient occlusion, changed the colours and upholstery, and adapted the original cushion meshes into seven tapered modules with rounded arms and animated them along an arc.
+
+Coffee Table Round 01 (https://polyhaven.com/a/coffee_table_round_01) and Rough Linen (https://polyhaven.com/a/rough_linen) from Poly Haven under CC0 (https://polyhaven.com/license). The 1K table and maps are packed into GLB. The woven fabric uses the diffuse and normal maps.
+
+The living room uses Poly Haven's CC0 Herringbone Parquet (https://polyhaven.com/a/herringbone_parquet) and Poly Wool Herringbone (https://polyhaven.com/a/poly_wool_herringbone), compressed for web display.
+
+Additional Poly Haven assets (CC0) used in the walkthrough include Borghese Gardens (https://polyhaven.com/a/borghese_gardens), Potted Plant 02 (https://polyhaven.com/a/potted_plant_02), and Modern Ceiling Lamp 01 (https://polyhaven.com/a/modern_ceiling_lamp_01). The exterior panorama was tone-mapped for WebGL and the models were packed with compressed textures.

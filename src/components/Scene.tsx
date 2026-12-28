@@ -1,14 +1,15 @@
 "use client";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
   Center,
   ContactShadows,
-  Html,
   OrbitControls,
   useGLTF,
+  useProgress,
 } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import HeroSet from "./HeroSet";
 import type { Mode } from "./Viewer";
 function Model({ src, mode }: { src: string; mode: Mode }) {
   const gltf = useGLTF(src, "/draco/");
@@ -28,15 +29,34 @@ function Model({ src, mode }: { src: string; mode: Mode }) {
         LeftArm: [-0.65, 0, 0],
         RightArm: [0.65, 0, 0],
       };
+      if (src === "/sheen-chair.glb") {
+        direction.SheenChair_fabric = [0, 0.63, 0];
+        direction.SheenChair_label = direction.SheenChair_fabric;
+        direction.SheenChair_metal = [0.55, -0.4, 0];
+        direction.SheenChair_wood = [-0.45, -0.38, 0];
+      }
       const delta = new THREE.Vector3(
         ...(direction[obj.name] || [i % 2 ? 0.55 : -0.55, 0.2, 0]),
       ).divideScalar(scale);
-      return { obj, start: obj.position.clone(), delta };
+      const label =
+        (
+          {
+            SheenChair_fabric: "Upholstery",
+            SheenChair_metal: "Metal",
+            SheenChair_wood: "Wood",
+            SheenChair_label: "",
+          } as Record<string, string>
+        )[obj.name] ?? obj.name;
+      const anchor = new THREE.Box3()
+        .setFromObject(obj)
+        .getCenter(new THREE.Vector3());
+      obj.worldToLocal(anchor);
+      return { obj, label, anchor, start: obj.position.clone(), delta };
     });
     return { scale, parts };
-  }, [gltf]);
+  }, [gltf, src]);
   useEffect(() => {
-    if (mode === "product") return;
+    if (mode === "product" || mode === "hero") return;
     let cancel = false,
       dispose = () => {};
     Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(
@@ -47,9 +67,9 @@ function Model({ src, mode }: { src: string; mode: Mode }) {
           t: 1,
           ease: "none",
           scrollTrigger: {
-            trigger: mode === "chair" ? ".chair-story" : ".room",
-            start: mode === "chair" ? "top top" : "top bottom",
-            end: mode === "chair" ? "bottom bottom" : "center center",
+            trigger: mode === "chair" ? ".build" : ".room",
+            start: "top bottom",
+            end: mode === "chair" ? "bottom top" : "center center",
             scrub: 0.65,
           },
         });
@@ -64,12 +84,13 @@ function Model({ src, mode }: { src: string; mode: Mode }) {
       dispose();
     };
   }, [mode]);
-  useFrame(({ pointer, clock, camera }, dt) => {
+  useFrame(({ pointer, clock, camera: baseCamera }, dt) => {
+    const camera = baseCamera as THREE.PerspectiveCamera;
     if (mode === "product" || !root.current) return;
     const t = progress.current.t;
     const spread =
-      THREE.MathUtils.smoothstep(t, 0.15, 0.42) *
-      (1 - THREE.MathUtils.smoothstep(t, 0.48, 0.68));
+      THREE.MathUtils.smoothstep(t, 0.22, 0.47) *
+      (1 - THREE.MathUtils.smoothstep(t, 0.55, 0.79));
     if (mode === "chair") {
       root.current.rotation.y = THREE.MathUtils.damp(
         root.current.rotation.y,
@@ -81,7 +102,8 @@ function Model({ src, mode }: { src: string; mode: Mode }) {
         dt,
       );
       const zoom = THREE.MathUtils.smoothstep(t, 0.69, 1);
-      camera.position.z = 5.8 - zoom * 3.5;
+      camera.position.z =
+        (5.2 + spread * 1.15 - zoom * 2.4) / Math.min(1, camera.aspect);
       camera.lookAt(0, zoom * 0.18, 0);
     }
     parts.forEach(({ obj, start, delta }, i) => {
@@ -100,19 +122,23 @@ function Model({ src, mode }: { src: string; mode: Mode }) {
     });
   });
   return (
-    <group ref={root}>
-      <Center>
-        <group scale={scale}>
-          {parts.map(({ obj }) => (
-            <primitive key={obj.uuid} object={obj}>
-              {mode === "chair" && (
-                <Label name={obj.name} progress={progress} />
-              )}
-            </primitive>
-          ))}
-        </group>
-      </Center>
-    </group>
+    <>
+      <group ref={root}>
+        <Center>
+          <group scale={scale}>
+            {parts.map(({ obj, label, anchor }) => (
+              <primitive key={obj.uuid} object={obj}>
+                {mode === "chair" && label && (
+                  <group position={anchor}>
+                    <Label name={label} progress={progress} />
+                  </group>
+                )}
+              </primitive>
+            ))}
+          </group>
+        </Center>
+      </group>
+    </>
   );
 }
 function Label({
@@ -122,49 +148,108 @@ function Label({
   name: string;
   progress: { current: { t: number } };
 }) {
-  const label = useRef<HTMLSpanElement>(null);
-  useFrame(() => {
-    if (label.current)
-      label.current.hidden =
-        progress.current.t < 0.31 || progress.current.t > 0.56;
+  const marker = useRef<THREE.Group>(null!);
+  const point = useMemo(() => new THREE.Vector3(), []);
+  const canvas = useThree((state) => state.gl.domElement);
+  const label = useRef<HTMLSpanElement | null>(null);
+  useEffect(() => {
+    const el = document.createElement("span");
+    el.className =
+      "absolute top-0 left-0 bg-ivory p-1 text-xs whitespace-nowrap pointer-events-none";
+    el.hidden = true;
+    el.textContent = name;
+    canvas.closest(".canvas")?.append(el);
+    label.current = el;
+    return () => {
+      el.remove();
+      label.current = null;
+    };
+  }, [name, canvas]);
+  useFrame(({ camera, size }) => {
+    const el = label.current;
+    if (!el) return;
+    el.hidden = progress.current.t < 0.31 || progress.current.t > 0.61;
+    if (el.hidden) return;
+    marker.current.getWorldPosition(point).project(camera);
+    el.style.transform =
+      "translate(" +
+      ((1 + point.x) * size.width) / 2 +
+      "px," +
+      ((1 - point.y) * size.height) / 2 +
+      "px) translate(-50%,-50%)";
   });
-  return (
-    <Html center>
-      <span
-        hidden
-        ref={label}
-        className="bg-ivory p-1 text-xs whitespace-nowrap"
-      >
-        {name}
-      </span>
-    </Html>
-  );
+  return <group ref={marker} />;
 }
 export default function Scene({ src, mode }: { src: string; mode: Mode }) {
+  // A download elsewhere on the page must not reconfigure the walkthrough canvas.
+  const loading = useProgress((state) => mode !== "hero" && state.active);
+  const roomDpr = Math.max(
+    0.58,
+    Math.min(
+      window.devicePixelRatio,
+      1.3,
+      Math.sqrt(900000 / (window.innerWidth * window.innerHeight)),
+    ),
+  );
   return (
-    <div className="canvas">
+    <div className="canvas" style={{ position: "relative" }}>
+      {loading && (
+        <span
+          role="status"
+          className="absolute inset-0 grid place-items-center pointer-events-none"
+        >
+          Loading 3D…
+        </span>
+      )}
       <Canvas
-        dpr={[1, 1.35]}
+        shadows={mode === "hero" && matchMedia("(pointer:fine)").matches}
+        resize={{ offsetSize: true }}
+        dpr={
+          mode === "hero"
+            ? roomDpr
+            : [1, matchMedia("(pointer:coarse)").matches ? 1 : 1.35]
+        }
         camera={{ position: [0, 0.28, 5.8], fov: 36 }}
-        frameloop={mode === "product" ? "demand" : "always"}
+        frameloop={mode === "product" || mode === "hero" ? "demand" : "always"}
         gl={{ antialias: true }}
       >
         <hemisphereLight
-          intensity={1.7}
+          intensity={mode === "hero" ? 1.46 : 1.7}
           color="#fff5e5"
           groundColor="#c1a68b"
         />
-        <directionalLight position={[3, 5, 4]} intensity={2.2} />
-        <Suspense fallback={<Html center>Loading…</Html>}>
-          <Model src={src} mode={mode} />
-          <ContactShadows
-            frames={1}
-            position={[0, -1.24, 0]}
-            opacity={0.32}
-            scale={6}
-            blur={2.5}
-            resolution={256}
-          />
+        <directionalLight
+          castShadow={mode === "hero"}
+          shadow-mapSize={[1024, 1024]}
+          shadow-normalBias={0.012}
+          shadow-radius={4}
+          shadow-camera-left={-3}
+          shadow-camera-right={3}
+          shadow-camera-bottom={-3}
+          shadow-camera-top={3}
+          position={[3, 5, 4]}
+          intensity={mode === "hero" ? 2.05 : 2.2}
+        />
+        <directionalLight
+          position={[-4, 3, -2]}
+          intensity={mode === "hero" ? 1.36 : 2.4}
+        />
+        <Suspense fallback={null}>
+          {mode === "hero" ? (
+            <HeroSet src={src} />
+          ) : (
+            <>
+              <Model src={src} mode={mode} />
+              <ContactShadows
+                frames={1}
+                position={[0, src === "/sheen-chair.glb" ? -1.03 : -1.24, 0]}
+                opacity={0.46}
+                scale={6}
+                blur={2.5}
+                resolution={256}
+              />
+            </>
+          )}
         </Suspense>
         {mode === "product" && (
           <OrbitControls

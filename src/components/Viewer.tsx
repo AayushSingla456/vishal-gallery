@@ -5,7 +5,16 @@ const Scene = dynamic(() => import("./Scene"), {
   ssr: false,
   loading: () => <p role="status">Loading 3D…</p>,
 });
-export type Mode = "chair" | "room" | "product";
+let supported: boolean | undefined;
+function webGLAvailable() {
+  if (supported === undefined) {
+    const context = document.createElement("canvas").getContext("webgl2");
+    supported = !!context;
+    context?.getExtension("WEBGL_lose_context")?.loseContext();
+  }
+  return supported;
+}
+export type Mode = "hero" | "chair" | "room" | "product";
 class Safe extends Component<{ children: ReactNode; fallback: ReactNode }> {
   state = { error: false };
   static getDerivedStateFromError() {
@@ -36,22 +45,26 @@ export default function Viewer({
       connection?: { saveData?: boolean };
     };
     if (
-      motion.matches ||
+      (motion.matches && mode !== "hero") ||
       nav.connection?.saveData ||
-      (nav.deviceMemory ?? 8) < 4 ||
-      navigator.hardwareConcurrency < 4 ||
+      (nav.deviceMemory ?? 8) < 2 ||
       !window.WebGL2RenderingContext
     )
       return;
+    if (!webGLAvailable()) return;
+    if (mode === "hero") el.dataset.cinematic = "true";
     const observer = new IntersectionObserver(
       ([entry]) => {
         set(entry.isIntersecting);
+        // The walkthrough sleeps between input events. Keep its GPU resources
+        // when scrolling down so returning does not replay assembly or compile shaders.
+        if (mode === "hero" && entry.isIntersecting) observer.disconnect();
       },
-      { rootMargin: "220px" },
+      { rootMargin: mode === "chair" ? "0px" : "220px" },
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [src]);
+  }, [src, mode]);
   return (
     <div ref={box} className="viewer">
       {load && src && show ? (

@@ -23,7 +23,7 @@ export default async function Home() {
     showroom = await photos(s.photos);
   const chair = existsSync("public/models/chair.glb")
     ? "/models/chair.glb"
-    : undefined;
+    : "/sheen-chair.glb";
   const room = existsSync("public/models/room.glb")
     ? "/models/room.glb"
     : undefined;
@@ -35,12 +35,10 @@ export default async function Home() {
         <section className="pair build">
           <div>
             <h2>Inside the chair</h2>
-            <p>
-              {chair
-                ? "Scroll to explore the frame, seat and backrest."
-                : "Select the frame, arms, backrest or seat to see how each part fits."}
-            </p>
-            {!chair && <small>[PLACEHOLDER] Chair study</small>}
+            <p>Scroll to take the chair apart and bring it back together.</p>
+            {chair === "/sheen-chair.glb" && (
+              <small>[PLACEHOLDER] Demo chair</small>
+            )}
           </div>
           <Viewer mode="chair" src={chair}>
             <ChairStudy />

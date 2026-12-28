@@ -1,0 +1,70 @@
+.reel.studio {
+  background: #38251d;
+}
+.studio .turntable {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+.reel.studio:after {
+  background: linear-gradient(
+    0deg,
+    #1a100be6,
+    transparent 22%,
+    transparent 76%,
+    #160d09bd
+  );
+}
+.studio .turntable:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, #130b07d9, #21160db0 32%, transparent 66%);
+  opacity: calc(1 - var(--push, 0));
+}
+.studio .gesture {
+  position: absolute;
+  bottom: 18%;
+  left: 70%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  white-space: nowrap;
+  padding: 7px 14px;
+  border-radius: 30px;
+  background: #261a10b0;
+  border: 1px solid #ffffff64;
+}
+.studio .reelbar {
+  text-shadow: 0 1px 5px #1b100b;
+}
+.studio .reelbar button {
+  background-color: #261a1080;
+}
+.studio .reelbar button:hover {
+  background-color: var(--paper);
+}
+@media (max-width: 760px) {
+  .studio .turntable:after {
+    background: linear-gradient(
+      180deg,
+      #180f0bbd 3%,
+      #21140dbf 38%,
+      transparent 61%
+    );
+  }
+  .studio .gesture {
+    bottom: 15%;
+    left: 50%;
+  }
+}
+.studio:not([data-take]) .canvas:before {
+  content: "Loading 3D…";
+  position: absolute;
+  left: 70%;
+  top: 60%;
+  transform: translate(-50%, -50%);
+}
+.studio:not([data-take]) .gesture {
+  display: none;
+}

@@ -129,19 +129,6 @@
   width: 100%;
   object-fit: cover;
 }
-.film img[aria-hidden="true"] {
-  opacity: 0;
-  transform: scale(1.09);
-}
-.film img {
-  transition:
-    opacity 1s,
-    transform 1.6s var(--ease);
-}
-.film .show {
-  opacity: 1;
-  transform: scale(1);
-}
 .store .opening h1 {
   color: inherit;
   font-size: clamp(72px, 7.7vw, 126px);
@@ -584,23 +571,12 @@
     opacity: 1;
   }
 }
-@keyframes tracking {
-  from {
-    transform: scale(1.08);
-  }
-  to {
-    transform: scale(1);
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
   .opening h1 span {
     animation: settle 0.85s var(--ease) backwards;
   }
   .opening h1 span + span {
     animation-delay: 0.13s;
-  }
-  .film img.show:first-child {
-    animation: tracking 4s var(--ease);
   }
   .store main:not(:has(.reel)),
   .workspace,
@@ -622,4 +598,132 @@
   .film img {
     object-position: 68% center;
   }
+}
+.studio .opening h1 {
+  font-size: clamp(52px, 6.2vw, 102px);
+}
+.turntable .viewer,
+.turntable .canvas {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.turntable canvas {
+  cursor: grab;
+  touch-action: pan-y;
+}
+.turntable canvas:active {
+  cursor: grabbing;
+}
+.gesture {
+  font-size: 14px;
+  border-bottom: 1px solid var(--light-rule);
+  padding-bottom: 4px;
+}
+.turntable .viewer > img {height:100%;object-fit:cover}
+.turntable:not(:has(canvas)) .gesture,
+.turntable:has([role="status"]) .gesture {
+  display: none;
+}
+.turntable .choice button {
+  border-color: var(--light-rule);
+}
+.turntable .viewer > [role="status"] {
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+@media (max-width: 760px) {
+  .studio {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    padding: 132px var(--pad) 96px;
+    background: radial-gradient(ellipse 95% 44% at 56% 68%, #8e6949, #251912);
+  }
+  .studio .opening h1 {
+    font-size: clamp(38px, 11.5vw, 62px);
+  }
+  .studio .opening p {
+    font-size: 14px;
+    line-height: 1.45;
+    margin: 12px 0;
+  }
+  .studio .opening .links {
+    margin-top: 16px;
+  }
+  .studio .opening .action {
+    min-height: 44px;
+  }
+
+
+}
+.take {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) and (min-height: 680px) {
+  .sequence:has(.studio [data-cinematic]) .studio {
+    position: sticky;
+    top: 0;
+  }
+  .sequence:has(.studio [data-cinematic]) {
+    height: 290svh;
+  }
+
+  .studio .opening:not(:focus-within) {
+    transform: translateY(calc(-48px * var(--fade, 0)));
+    opacity: calc(1 - var(--fade, 0));
+  }
+  .studio .opening {
+    position: relative;
+  }
+  .studio[data-take] .opening:not(:focus-within) {
+    pointer-events: none;
+  }
+  .studio[data-take]:not([data-hidden]) .opening :is(a, button) {
+    pointer-events: auto;
+  }
+  .studio[data-hidden] .opening:not(:focus-within) {
+    visibility: hidden;
+  }
+  .studio .gesture {
+    opacity: calc(1 - var(--fade, 0));
+  }
+  .studio[data-take] .take {
+    display: grid;
+    position: absolute;
+    left: var(--pad);
+    top: 8%;
+    z-index: 2;
+    opacity: var(--push, 0);
+    pointer-events: none;
+    font: 500 clamp(32px, 4vw, 64px)/1 var(--font-display);
+    text-shadow: 0 2px 18px var(--shade);
+  }
+  .take span {
+    grid-area: 1/1;
+    opacity: 0;
+    transition:
+      opacity 0.45s,
+      transform 0.55s var(--ease);
+    transform: translateY(12px);
+  }
+  [data-take="form"] .take span:first-child,
+  [data-take="texture"] .take span:nth-child(2),
+  [data-take="silhouette"] .take span:last-child {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .studio:has(canvas):before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: var(--color-brass);
+    transform-origin: left;
+    transform: scaleX(var(--travel, 0));
+    z-index: 2;
+  }
+  .studio .reelbar { z-index: 2; }
 }

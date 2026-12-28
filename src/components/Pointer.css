@@ -1,0 +1,108 @@
+.gallery-pointer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  pointer-events: none;
+  transition: transform 65ms cubic-bezier(0.18, 0.72, 0.38, 1);
+}
+.gallery-pointer span {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  transform: translate(-50%, -50%);
+  border: 1px solid #f7deb6;
+  box-shadow: 0 0 0 1px #452b1c66;
+  border-radius: 50%;
+  transition:
+    opacity 0.15s,
+    transform 0.2s var(--ease);
+}
+.gallery-pointer:not([data-kind="idle"]) span {
+  opacity: 0;
+}
+.gallery-pointer.pressed:not([data-kind="rotate"]) span {
+  opacity: 1;
+  animation: click-ring 0.35s ease-out forwards;
+}
+@keyframes click-ring {
+  from {
+    transform: translate(-50%, -50%) scale(0.35);
+    opacity: 1;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1.75);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (any-pointer: fine) and (forced-colors: none) {
+  .store :is(.action, .chat, .steps button, .choice button):hover:active {
+    scale: 0.97;
+    translate: 0 0;
+    transition-duration: 0.1s;
+  }
+  .store
+    :is(
+      .action,
+      .chat,
+      .steps button,
+      .brand,
+      .call,
+      .filters a,
+      .choice button
+    ) {
+    transition:
+      translate 0.32s var(--ease),
+      scale 0.32s var(--ease),
+      background-color 0.3s,
+      color 0.3s,
+      box-shadow 0.3s;
+  }
+  .store
+    :is(
+      .action,
+      .chat,
+      .steps button,
+      .brand,
+      .call,
+      .filters a,
+      .choice button
+    ):hover {
+    translate: 0 -2px;
+    scale: 1.015;
+    text-decoration: none;
+  }
+  .store :is(.action, .chat, .steps button):hover {
+    box-shadow: 0 9px 22px #301d1538;
+  }
+  .store :is(.mast nav, footer) a:not(.brand) {
+    position: relative;
+    text-decoration: none;
+  }
+  .store :is(.mast nav, footer) a:not(.brand):after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -6px;
+    height: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s var(--ease);
+  }
+  .store :is(.mast nav, footer) a:hover:after {
+    transform: scaleX(1);
+  }
+  .store :is(.tiles, .rail) h3 {
+    transition: translate 0.4s var(--ease);
+  }
+  .store :is(.tiles, .rail) a:hover h3 {
+    translate: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .gallery-pointer {
+    display: none;
+  }
+}

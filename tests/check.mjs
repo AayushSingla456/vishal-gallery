@@ -38,6 +38,42 @@ try {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
+    // Wait for the actual model's first frame. The canvas alone can still be loading.
+    if (
+      await page.evaluate(() => {
+        const gl = document.createElement("canvas").getContext("webgl2");
+        gl?.getExtension("WEBGL_lose_context")?.loseContext();
+        return (
+          !!gl &&
+          (navigator.deviceMemory ?? 8) >= 2 &&
+          !navigator.connection?.saveData
+        );
+      })
+    ) {
+      await page
+        .locator(".studio[data-take] canvas")
+        .waitFor({ timeout: 20000 });
+      assert.equal(await page.locator(".film img").count(), 0);
+      const canvas = page.locator(".turntable canvas");
+      const bounds = await canvas.boundingBox();
+      assert(
+        Math.abs(bounds.width - width) < 2,
+        "The room should cover the entire hero",
+      );
+      if (width === 1440) {
+        const first = await canvas.elementHandle();
+        await page.evaluate(() => window.scrollTo(0, innerHeight * 1.05));
+        await page.locator('.studio[data-take="texture"]').waitFor();
+        await page.evaluate(() => window.scrollTo(0, innerHeight * 3.5));
+        await page.waitForTimeout(300);
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.locator('.studio[data-take="form"]').waitFor();
+        assert(
+          await first.evaluate((el) => el.isConnected),
+          "Preserve the scene when scrolling back",
+        );
+      }
+    }
     await page.keyboard.press("Tab");
     assert(await page.locator("a:focus").count());
     assert.deepEqual(errors, []);

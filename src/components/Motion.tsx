@@ -23,16 +23,6 @@ export default function Motion() {
           end: "bottom top",
           scrub: 0.7,
         });
-        gsap.to(".film", {
-          yPercent: 14,
-          ease: "none",
-          scrollTrigger: {
-            trigger: ".reel",
-            start: "top top",
-            end: "bottom top",
-            scrub: true,
-          },
-        });
         gsap.fromTo(
           ".material img",
           { scale: 1 },
@@ -43,7 +33,7 @@ export default function Motion() {
           { scale: 1.18, yPercent: -5 },
           { scale: 1, yPercent: 0, scrollTrigger: scroll(".room") },
         );
-        const study = document.querySelector(".study");
+        const study = document.querySelector(".build .study");
         if (study) {
           const timeline = gsap.timeline({
             scrollTrigger: scroll(".build"),
@@ -57,7 +47,8 @@ export default function Motion() {
           ] as const) {
             const target =
               selector === ".Arms" ? ".Arms:not(:last-child)" : selector;
-            timeline.to(target, { x, y }, 0).to(target, { x: 0, y: 0 }, 1.25);
+            const parts = study.querySelectorAll(target);
+            timeline.to(parts, { x, y }, 0).to(parts, { x: 0, y: 0 }, 1.25);
           }
         }
         document
