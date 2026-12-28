@@ -5,9 +5,8 @@ export const metadata = { title: "About Vishal Gallery | Faridabad" };
 export default async function About() {
   const [photo] = await photos((await settings()).photos);
   return (
-    <section className="pair">
+    <section className="pair about">
       <div>
-        <p className="eyebrow">Nehru Ground · Faridabad</p>
         <h1>Vishal Gallery</h1>
         <p>
           Choosing a sofa, bed, dining set, wardrobe or chair? Visit us in NIT
@@ -18,10 +17,16 @@ export default async function About() {
           your space.
         </p>
         <Link href="/contact" className="action mt-8">
-          Plan your visit ↗
+          Plan your visit
         </Link>
       </div>
-      <Photo url={photo?.url} alt={photo?.alt_text || "Showroom"} />
+      <div className="crop">
+        <Photo
+          url={photo?.url || "/chair.webp"}
+          alt={photo?.alt_text || "Reading corner"}
+        />
+        {!photo && <small>[PLACEHOLDER] Interior study</small>}
+      </div>
     </section>
   );
 }

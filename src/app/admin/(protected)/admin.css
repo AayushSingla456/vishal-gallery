@@ -22,14 +22,14 @@
 .office nav a:hover,
 .office [aria-current],
 .office button {
-  background: #4a2f22;
-  color: white;
+  background: var(--color-walnut);
+  color: var(--paper);
 }
 .office article,
 .office .record {
   padding: 20px;
-  background: white;
-  border: 1px solid #dacbbb;
+  background: var(--paper);
+  border: 1px solid var(--rule);
   border-radius: 8px;
   margin: 16px 0;
 }
@@ -57,10 +57,10 @@
   display: block;
   width: 100%;
   padding: 12px;
-  border: 1px solid #ad978a;
+  border: 1px solid var(--muted);
   border-radius: 4px;
   font-size: 16px;
-  background: white;
+  background: var(--paper);
 }
 .office input[type="checkbox"] {
   width: 20px;
@@ -76,11 +76,11 @@
   text-decoration: underline;
 }
 .office button[name="remove"] {
-  background: #842616;
+  background: var(--danger);
 }
 .office [role="status"] {
   padding: 12px;
-  background: #ede1cb;
+  background: var(--color-ivory);
 }
 @media (max-width: 600px) {
   .office nav {
@@ -92,5 +92,124 @@
   }
   .office form:not(header form) > * {
     width: 100%;
+  }
+}
+.office {
+  max-width: 1536px;
+  padding: 0 4% 80px;
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  column-gap: 4%;
+  font-size: 15px;
+}
+.office header {
+  grid-column: 1/-1;
+  border-bottom: 1px solid var(--rule);
+  min-height: 80px;
+}
+.office nav {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  margin-top: 40px;
+}
+.office nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 8px;
+}
+.office nav a:before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border: 1px solid;
+  border-radius: 2px;
+}
+.office nav [aria-current]:before {
+  background: var(--color-brass);
+  border-color: var(--color-brass);
+}
+.office h1 {
+  font: 500 52px/1.2 var(--font-display);
+  margin: 32px 0 24px;
+}
+.office article,
+.office .record {
+  padding: clamp(16px, 2vw, 32px);
+  border-radius: 12px;
+}
+.office .grid article {
+  margin: 0 0 12px;
+  border-top: 3px solid var(--color-brass);
+}
+.office strong {
+  font-weight: 500;
+  color: var(--color-walnut);
+  font-variant-numeric: tabular-nums;
+}
+.office button {
+  border-radius: 8px;
+  min-height: 44px;
+  text-transform: none;
+}
+.office button:hover {
+  background: var(--ink);
+}
+.office header button {
+  background: transparent;
+  color: var(--color-walnut);
+  border: 1px solid var(--rule);
+}
+.office header button:hover {
+  border-color: currentColor;
+}
+.office label {
+  display: block;
+}
+.office :is(input:not([type="checkbox"]), select, textarea) {
+  margin-top: 8px;
+  border-radius: 8px;
+}
+.office input {
+  accent-color: var(--color-walnut);
+}
+.office [role="status"] {
+  background: var(--paper);
+  border-left: 3px solid var(--color-brass);
+}
+.office h2 {
+  cursor: auto;
+}
+.workspace {
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .office {
+    display: block;
+  }
+  .office nav {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 16px 0;
+  }
+  .office nav a {
+    justify-content: center;
+    font-size: 13px;
+    padding: 12px 2px;
+  }
+  .office nav a:before {
+    display: none;
+  }
+  .office h1 {
+    font-size: 40px;
+    margin: 20px 0;
+  }
+  .office header a {
+    font-size: 26px;
   }
 }

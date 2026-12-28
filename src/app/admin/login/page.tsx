@@ -14,7 +14,8 @@ export default async function Login({
   const configured = !!connection();
   const failed = (await searchParams).error;
   return (
-    <main className="grid min-h-dvh place-items-center px-5 py-12">
+    <main className="signin">
+      <aside aria-hidden="true" />
       <section className="w-full max-w-sm">
         <Link
           href="/"

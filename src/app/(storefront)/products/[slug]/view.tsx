@@ -30,7 +30,7 @@ export default function ProductView({
     (v ? " in " + v.material + " / " + v.colour : "") +
     ". ";
   return (
-    <section className="pair">
+    <section className="pair product">
       <div>
         <Viewer
           mode="product"
@@ -119,11 +119,12 @@ export default function ProductView({
           <a href={"tel:" + phone}>Call showroom</a>
           {whatsapp ? (
             <button
+              className="action"
               onClick={() =>
                 location.assign(wa(whatsapp, text + location.href)!)
               }
             >
-              WhatsApp ↗
+              Enquire on WhatsApp
             </button>
           ) : (
             <span>WhatsApp [PLACEHOLDER]</span>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { settings } from "@/lib/catalogue";
 import { formatPhone } from "@/lib/showroom";
+import { wa } from "@/lib/links";
 import "./store.css";
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -20,6 +21,17 @@ export default async function Layout({
     <div className="store">
       <header className="mast">
         <Link className="brand" href="/">
+          <svg
+            aria-hidden
+            width="40"
+            height="40"
+            viewBox="0 0 40 40"
+            stroke="currentColor"
+            fill="none"
+            strokeWidth="1.5"
+          >
+            <path d="M2 5h8l11 29L35 5h-8L17 26M4 5l13 30h4M32 17a10 10 0 1 0 4 14v-5h-8" />
+          </svg>
           Vishal Gallery
         </Link>
         <nav>
@@ -27,9 +39,31 @@ export default async function Layout({
           <Link href="/about">About</Link>
           <Link href="/contact">Contact</Link>
         </nav>
-        <a className="call" href={"tel:" + s.phone}>
-          {formatPhone(s.phone)} ↗
-        </a>
+        <div className="contact-links">
+          <a
+            className="call"
+            aria-label={"Call " + formatPhone(s.phone)}
+            href={"tel:" + s.phone}
+          >
+            <svg
+              aria-hidden
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              fill="none"
+            >
+              <path d="M3 3h5l2 5-3 3q2 4 6 6l3-3 5 2v5Q5 23 3 3Z" />
+            </svg>
+            <span>{formatPhone(s.phone)}</span>
+          </a>
+          {s.whatsapp && (
+            <a className="chat" href={wa(s.whatsapp)}>
+              WhatsApp
+            </a>
+          )}
+        </div>
       </header>
       <script
         type="application/ld+json"
@@ -50,7 +84,7 @@ export default async function Layout({
         <Link className="brand" href="/">
           Vishal Gallery
         </Link>
-        <span>Faridabad · Haryana</span>
+        <span>Faridabad, Haryana</span>
         <Link href="/privacy-policy">Privacy policy</Link>
       </footer>
     </div>

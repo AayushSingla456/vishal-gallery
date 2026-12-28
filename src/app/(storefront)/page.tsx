@@ -1,8 +1,9 @@
-import Link from "next/link";
+import RoomReel from "@/components/RoomReel";
+import ChairStudy from "@/components/ChairStudy";
 import { existsSync } from "node:fs";
 import Motion from "@/components/Motion";
 import Viewer from "@/components/Viewer";
-import { Categories, Visit, Photo, Slot } from "@/components/Store";
+import { Categories, Visit, Photo } from "@/components/Store";
 import { photos, settings } from "@/lib/catalogue";
 import { directions } from "@/lib/links";
 export const metadata = {
@@ -29,64 +30,58 @@ export default async function Home() {
   return (
     <>
       <Motion />
-      <div className={"chair-story " + (chair ? "loaded" : "")}>
-        <section className="hero">
+      <RoomReel banners={banners} directions={directions(s.address)} />
+      <div className="chair-story" id="craft">
+        <section className="pair build">
           <div>
-            <p className="eyebrow">Furniture showroom in Faridabad</p>
-            <h1>
-              <span>Furniture for</span> <span>the way</span> <em>you live.</em>
-            </h1>
-            <div className="links">
-              <Link className="action" href="/collections">
-                Explore collections ↗
-              </Link>
-              <a href={directions(s.address)}>Get directions ↗</a>
-            </div>
-          </div>
-          <div className="stage">
-            <Viewer mode="chair" src={chair}>
-              <Photo
-                url={banners[0]?.url}
-                alt={banners[0]?.alt_text || "Chair · 3D view"}
-              />
-            </Viewer>
-          </div>
-        </section>
-        {banners.slice(1).map((b) => (
-          <Photo key={b.file} url={b.url} alt={b.alt_text} />
-        ))}
-        <section className="pair">
-          <Slot label="Chair assembly" />
-          <div>
-            <p className="eyebrow">01 / Construction</p>
             <h2>Inside the chair</h2>
-            <p>Explore the frame, seat and backrest.</p>
+            <p>
+              {chair
+                ? "Scroll to explore the frame, seat and backrest."
+                : "Select the frame, arms, backrest or seat to see how each part fits."}
+            </p>
+            {!chair && <small>[PLACEHOLDER] Chair study</small>}
           </div>
+          <Viewer mode="chair" src={chair}>
+            <ChairStudy />
+          </Viewer>
         </section>
-        <section className="pair">
-          <div>
-            <p className="eyebrow">02 / Materials</p>
-            <h2>Wood & fabric</h2>
+        <section className="pair material">
+          <div className="crop">
+            <Photo url="/cloth.webp" alt="Close-up of fabric upholstery" />
           </div>
-          <Slot label="Material close-up" />
+          <div>
+            <h2>Wood &amp; fabric</h2>
+            <p>
+              Bring a colour swatch to the showroom and compare it with the wood
+              tones and fabrics in person.
+            </p>
+            <small>[PLACEHOLDER] Fabric detail</small>
+          </div>
         </section>
       </div>
-      <section className="section room">
-        <h2>In the living room</h2>
+      <section className="room">
         <Viewer mode="room" src={room}>
-          <Slot label="Living room" />
+          <Photo url="/interior.webp" alt="Living room inspiration" />
         </Viewer>
+        <div>
+          <h2>In the living room</h2>
+          {!room && <small>[PLACEHOLDER] Room study</small>}
+        </div>
       </section>
       <Categories />
       <section className="section showroom">
-        <p className="eyebrow">Nehru Ground · Faridabad</p>
         <h2>Inside Vishal Gallery</h2>
         {showroom.length ? (
           showroom.map((a) => (
             <Photo key={a.file} url={a.url} alt={a.alt_text} />
           ))
         ) : (
-          <Slot label="Showroom photography" />
+          <div className="show-address">
+            <p>{s.address}</p>
+            <a href={directions(s.address)}>Get directions</a>
+            <small>[PLACEHOLDER] Showroom photography</small>
+          </div>
         )}
       </section>
       <Visit />

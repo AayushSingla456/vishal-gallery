@@ -214,7 +214,7 @@ export default async function Admin({
           <button>Sign out</button>
         </form>
       </header>
-      <nav>
+      <nav aria-label="Showroom management">
         {tabs.map((t) => (
           <Link
             key={t}
@@ -225,219 +225,223 @@ export default async function Admin({
           </Link>
         ))}
       </nav>
-      <h1>{view}</h1>
-      {notice && <p role="status">{notice.slice(0, 100)}</p>}
-      {view === "dashboard" && (
-        <>
-          <div className="grid gap-4 sm:grid-cols-3">
-            {["New", "Visit planned", "Visible products"].map((label, i) => (
-              <article key={label}>
-                {label}
-                <strong className="block text-4xl mt-3">
-                  {i === 2
-                    ? products.data.filter(
-                        (p) =>
-                          p.visible &&
-                          !p.is_sample &&
-                          cats.data.some(
-                            (c) => c.id === p.category_id && c.visible,
-                          ),
-                      ).length
-                    : rows.filter((r) => r.status === label).length}
-                </strong>
-              </article>
-            ))}
-          </div>
-          <article>
-            <h2>Most enquired products</h2>
-            {!counts.size && "No product enquiries yet."}
-            {[...counts]
-              .sort((a, b) => b[1] - a[1])
-              .slice(0, 5)
-              .map(([p, n]) => (
-                <p key={p}>
-                  {p} · {n}
+      <section className="workspace">
+        <h1>{view}</h1>
+        {notice && <p role="status">{notice.slice(0, 100)}</p>}
+        {view === "dashboard" && (
+          <>
+            <div className="grid gap-4 sm:grid-cols-3">
+              {["New", "Visit planned", "Visible products"].map((label, i) => (
+                <article key={label}>
+                  {label}
+                  <strong className="block text-4xl mt-3">
+                    {i === 2
+                      ? products.data.filter(
+                          (p) =>
+                            p.visible &&
+                            !p.is_sample &&
+                            cats.data.some(
+                              (c) => c.id === p.category_id && c.visible,
+                            ),
+                        ).length
+                      : rows.filter((r) => r.status === label).length}
+                  </strong>
+                </article>
+              ))}
+            </div>
+            <article>
+              <h2>Most enquired products</h2>
+              {!counts.size && "No product enquiries yet."}
+              {[...counts]
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 5)
+                .map(([p, n]) => (
+                  <p key={p}>
+                    {p} · {n}
+                  </p>
+                ))}
+            </article>
+            <article>
+              <h2>Recent activity</h2>
+              {activity.data.map((a) => (
+                <p key={a.id}>
+                  {new Date(a.created_at).toLocaleString("en-IN", {
+                    timeZone: "Asia/Kolkata",
+                  })}{" "}
+                  · {a.action} · {a.entity_type}
                 </p>
               ))}
-          </article>
+            </article>
+          </>
+        )}
+        {["categories", "collections", "products"].includes(view) && (
+          <>
+            <article>
+              <h2>Add new</h2>
+              {edit()}
+            </article>
+            {items.map((p) => (
+              <details className="record" key={p.id}>
+                <summary>
+                  {p.name} · {p.visible ? "Visible" : "Hidden"}
+                </summary>
+                {edit(p)}
+                {productsView && (
+                  <>
+                    <h2>Finishes</h2>
+                    {p.product_variants.map((v) => variant(p.id, v))}
+                    {variant(p.id)}
+                    <h2>Media</h2>
+                    {p.product_media
+                      .sort((a, b) => a.position - b.position)
+                      .map(async (m) => (
+                        <form action={save} key={m.id}>
+                          <a
+                            href={await signed(m.storage_path)}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            Preview {m.kind}
+                          </a>
+                          {meta("product_media", m.id)}
+                          {input(
+                            "Display order",
+                            "position",
+                            m.position,
+                            "number",
+                          )}
+                          {input("Description", "alt_text", m.alt_text)}
+                          <label>
+                            Finish
+                            <select
+                              name="variant_id"
+                              defaultValue={m.variant_id || ""}
+                            >
+                              <option value="">All</option>
+                              {p.product_variants.map((v) => (
+                                <option key={v.id} value={v.id}>
+                                  {v.material} · {v.colour}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <button>Update</button>
+                          {remove}
+                        </form>
+                      ))}
+                    <Upload target={p.id} />
+                  </>
+                )}
+                {view === "collections" &&
+                  products.data.map((x) => (
+                    <form action={save} key={x.id}>
+                      {meta("collection_products")}
+                      {field("collection_id", p.id)}
+                      {field("product_id", x.id)}
+                      {x.name}
+                      {p.collection_products.some(
+                        (m) => m.product_id === x.id,
+                      ) ? (
+                        remove
+                      ) : (
+                        <button>Add to collection</button>
+                      )}
+                    </form>
+                  ))}
+              </details>
+            ))}
+          </>
+        )}
+        {view === "settings" && (
           <article>
-            <h2>Recent activity</h2>
-            {activity.data.map((a) => (
-              <p key={a.id}>
-                {new Date(a.created_at).toLocaleString("en-IN", {
-                  timeZone: "Asia/Kolkata",
-                })}{" "}
-                · {a.action} · {a.entity_type}
-              </p>
+            <form action={save}>
+              {meta("site_settings")}
+              {input("Phone (+91…)", "phone", settings.phone)}
+              {input(
+                "WhatsApp (+91…)",
+                "whatsapp",
+                settings.whatsapp,
+                "text",
+                false,
+              )}
+              {input("Hours", "hours", settings.hours, "text", false)}
+              {input("Address", "address", settings.address)}
+              <button>Save</button>
+            </form>
+            {(["banners", "photos"] as const).map((key) => (
+              <section key={key}>
+                <h2>{key === "photos" ? "Showroom photos" : "Banners"}</h2>
+                {settings[key].map(
+                  async (a: { file: string; alt_text: string }) => (
+                    <form action={detach} key={a.file}>
+                      {field("key", key)}
+                      {field("file", a.file)}
+                      <a href={await signed(a.file)}>{a.alt_text}</a>
+                      <button>Remove from site</button>
+                    </form>
+                  ),
+                )}
+                <Upload target={key} />
+              </section>
             ))}
           </article>
-        </>
-      )}
-      {["categories", "collections", "products"].includes(view) && (
-        <>
-          <article>
-            <h2>Add new</h2>
-            {edit()}
-          </article>
-          {items.map((p) => (
-            <details className="record" key={p.id}>
-              <summary>
-                {p.name} · {p.visible ? "Visible" : "Hidden"}
-              </summary>
-              {edit(p)}
-              {productsView && (
-                <>
-                  <h2>Finishes</h2>
-                  {p.product_variants.map((v) => variant(p.id, v))}
-                  {variant(p.id)}
-                  <h2>Media</h2>
-                  {p.product_media
-                    .sort((a, b) => a.position - b.position)
-                    .map(async (m) => (
-                      <form action={save} key={m.id}>
-                        <a
-                          href={await signed(m.storage_path)}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          Preview {m.kind}
-                        </a>
-                        {meta("product_media", m.id)}
-                        {input(
-                          "Display order",
-                          "position",
-                          m.position,
-                          "number",
-                        )}
-                        {input("Description", "alt_text", m.alt_text)}
-                        <label>
-                          Finish
-                          <select
-                            name="variant_id"
-                            defaultValue={m.variant_id || ""}
-                          >
-                            <option value="">All</option>
-                            {p.product_variants.map((v) => (
-                              <option key={v.id} value={v.id}>
-                                {v.material} · {v.colour}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                        <button>Update</button>
-                        {remove}
-                      </form>
-                    ))}
-                  <Upload target={p.id} />
-                </>
-              )}
-              {view === "collections" &&
-                products.data.map((x) => (
-                  <form action={save} key={x.id}>
-                    {meta("collection_products")}
-                    {field("collection_id", p.id)}
-                    {field("product_id", x.id)}
-                    {x.name}
-                    {p.collection_products.some(
-                      (m) => m.product_id === x.id,
-                    ) ? (
-                      remove
-                    ) : (
-                      <button>Add to collection</button>
-                    )}
-                  </form>
-                ))}
-            </details>
-          ))}
-        </>
-      )}
-      {view === "settings" && (
-        <article>
-          <form action={save}>
-            {meta("site_settings")}
-            {input("Phone (+91…)", "phone", settings.phone)}
-            {input(
-              "WhatsApp (+91…)",
-              "whatsapp",
-              settings.whatsapp,
-              "text",
-              false,
-            )}
-            {input("Hours", "hours", settings.hours, "text", false)}
-            {input("Address", "address", settings.address)}
-            <button>Save</button>
-          </form>
-          {(["banners", "photos"] as const).map((key) => (
-            <section key={key}>
-              <h2>{key === "photos" ? "Showroom photos" : "Banners"}</h2>
-              {settings[key].map(
-                async (a: { file: string; alt_text: string }) => (
-                  <form action={detach} key={a.file}>
-                    {field("key", key)}
-                    {field("file", a.file)}
-                    <a href={await signed(a.file)}>{a.alt_text}</a>
-                    <button>Remove from site</button>
-                  </form>
-                ),
-              )}
-              <Upload target={key} />
-            </section>
-          ))}
-        </article>
-      )}
-      {view === "enquiries" && (
-        <>
-          <form>
-            {field("view", view)}
-            {input("Search", "q", q, "text", false)}
-            <label>
-              Status
-              <select name="status" defaultValue={status}>
-                <option value="">All</option>
-                {statuses.map((s) => (
-                  <option key={s}>{s}</option>
-                ))}
-              </select>
-            </label>
-            <button>Filter</button>
-            <a href={"/api/admin/export?" + new URLSearchParams({ q, status })}>
-              Export CSV
-            </a>
-          </form>
-          {!rows.length && <p>No matching enquiries.</p>}
-          {rows.map((r) => (
-            <article key={r.id}>
-              <h2>
-                {r.name} · {r.product_name || "General"}
-              </h2>
-              <a href={"tel:" + r.phone}>{r.phone}</a> ·{" "}
-              {new Date(r.created_at).toLocaleString("en-IN", {
-                timeZone: "Asia/Kolkata",
-              })}{" "}
-              · Email {r.enquiry_alerts?.state}
-              <p>
-                {r.options?.finish} {r.message}
-              </p>
-              <form action={save}>
-                {meta("enquiries", r.id)}
-                <label>
-                  Status
-                  <select name="status" defaultValue={r.status}>
-                    {statuses.map((s) => (
-                      <option key={s}>{s}</option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  Private notes
-                  <textarea name="notes" defaultValue={r.notes} />
-                </label>
-                <button>Save</button>
-              </form>
-            </article>
-          ))}
-        </>
-      )}
+        )}
+        {view === "enquiries" && (
+          <>
+            <form>
+              {field("view", view)}
+              {input("Search", "q", q, "text", false)}
+              <label>
+                Status
+                <select name="status" defaultValue={status}>
+                  <option value="">All</option>
+                  {statuses.map((s) => (
+                    <option key={s}>{s}</option>
+                  ))}
+                </select>
+              </label>
+              <button>Filter</button>
+              <a
+                href={"/api/admin/export?" + new URLSearchParams({ q, status })}
+              >
+                Export CSV
+              </a>
+            </form>
+            {!rows.length && <p>No matching enquiries.</p>}
+            {rows.map((r) => (
+              <article key={r.id}>
+                <h2>
+                  {r.name} · {r.product_name || "General"}
+                </h2>
+                <a href={"tel:" + r.phone}>{r.phone}</a> ·{" "}
+                {new Date(r.created_at).toLocaleString("en-IN", {
+                  timeZone: "Asia/Kolkata",
+                })}{" "}
+                · Email {r.enquiry_alerts?.state}
+                <p>
+                  {r.options?.finish} {r.message}
+                </p>
+                <form action={save}>
+                  {meta("enquiries", r.id)}
+                  <label>
+                    Status
+                    <select name="status" defaultValue={r.status}>
+                      {statuses.map((s) => (
+                        <option key={s}>{s}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Private notes
+                    <textarea name="notes" defaultValue={r.notes} />
+                  </label>
+                  <button>Save</button>
+                </form>
+              </article>
+            ))}
+          </>
+        )}
+      </section>
     </main>
   );
 }

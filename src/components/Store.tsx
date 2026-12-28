@@ -24,15 +24,14 @@ export async function Visit() {
   return (
     <section className="pair visit" id="visit">
       <div>
-        <p className="eyebrow">NIT · Faridabad</p>
         <h2>Visit our showroom</h2>
         <address>{s.address}</address>
-        <p>Hours · {s.hours || "[PLACEHOLDER]"}</p>
+        <p>Open {s.hours || "[PLACEHOLDER]"}</p>
         <a href={"tel:" + s.phone}>{formatPhone(s.phone)}</a>
         <div className="links">
-          <a href={directions(s.address)}>Get directions ↗</a>
+          <a href={directions(s.address)}>Get directions</a>
           {s.whatsapp ? (
-            <a href={wa(s.whatsapp)}>WhatsApp ↗</a>
+            <a href={wa(s.whatsapp)}>WhatsApp</a>
           ) : (
             <span>WhatsApp [PLACEHOLDER]</span>
           )}
@@ -51,11 +50,28 @@ export async function Visit() {
     </section>
   );
 }
+const examples: Record<string, string> = {
+  sofas: "sofa",
+  beds: "bed",
+  "dining-sets": "dining",
+  wardrobes: "wardrobe",
+  chairs: "chair",
+};
+function Reference({ slug, name }: { slug: string; name: string }) {
+  const file = examples[slug];
+  return file ? (
+    <>
+      <Photo url={"/" + file + ".webp"} alt={name + " inspiration"} />
+      <small>[PLACEHOLDER]</small>
+    </>
+  ) : (
+    <Slot label={name} />
+  );
+}
 export async function Categories() {
   const { categories, products } = await catalogue();
   return (
-    <section className="section">
-      <p className="eyebrow">Explore by type</p>
+    <section className="section categories">
       <h2>Our collections</h2>
       <div className="rail">
         {categories.map(async (c, i) => {
@@ -63,14 +79,18 @@ export async function Categories() {
             .filter((p) => p.category_id === c.id)
             .flatMap((p) => p.product_media)
             .find((m) => m.kind === "photo");
+          const photoUrl = path ? await signed(path.storage_path) : undefined;
           return (
             <Link key={c.id} href={"/collections?category=" + c.slug}>
-              <Photo
-                url={path && (await signed(path.storage_path))}
-                alt={path?.alt_text || c.name}
-              />
+              <div className="crop">
+                {path ? (
+                  <Photo url={photoUrl} alt={path.alt_text || c.name} />
+                ) : (
+                  <Reference slug={c.slug} name={c.name} />
+                )}
+              </div>
               <h3>
-                <small>0{i + 1}</small> {c.name} ↗
+                <small>0{i + 1}</small> {c.name}
               </h3>
             </Link>
           );
@@ -98,7 +118,7 @@ export async function Cards({
   );
   return (
     <>
-      <div className="links">
+      <div className="links filters">
         <Link href="/collections" aria-current={!category && !group}>
           All
         </Link>
@@ -125,12 +145,10 @@ export async function Cards({
         <div className="tiles">
           {filtered.map(async (p) => {
             const m = p.product_media.find((a) => a.kind === "photo");
+            const url = m ? await signed(m.storage_path) : undefined;
             return (
               <Link href={"/products/" + p.slug} key={p.id}>
-                <Photo
-                  url={m && (await signed(m.storage_path))}
-                  alt={m?.alt_text || p.name}
-                />
+                <Photo url={url} alt={m?.alt_text || p.name} />
                 <h3>{p.name}</h3>
                 {price(p.price_paise)}
               </Link>
@@ -138,12 +156,27 @@ export async function Cards({
           })}
         </div>
       ) : (
-        <p className="py-12">
-          No pieces are listed here yet.{" "}
-          <Link className="underline" href="/contact">
-            Ask about showroom availability ↗
-          </Link>
-        </p>
+        <div className="empty">
+          {!category && !group ? (
+            <Categories />
+          ) : (
+            <div className="crop">
+              <Reference
+                slug={category || ""}
+                name={
+                  categories.find((c) => c.slug === category)?.name ||
+                  "Collection"
+                }
+              />
+            </div>
+          )}
+          <p>
+            No pieces are listed here yet.{" "}
+            <Link className="underline" href="/contact">
+              Ask about showroom availability
+            </Link>
+          </p>
+        </div>
       )}
     </>
   );

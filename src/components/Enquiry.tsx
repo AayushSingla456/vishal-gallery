@@ -73,7 +73,7 @@ export default function Enquiry({
         <Link href="/privacy-policy">Privacy policy</Link>
       </small>
       <button className="action" disabled={message === "Sending…"}>
-        Send enquiry ↗
+        Send enquiry
       </button>
       <p role="status">{message}</p>
     </form>
