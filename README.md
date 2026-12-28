@@ -64,6 +64,8 @@ npm test
 
 The repository is connected to Netlify. Every push to the default branch triggers a production build through <code>netlify.toml</code>.
 
+![Netlify deployment](https://api.netlify.com/api/v1/badges/ae3e34e6-a241-4267-be34-5764a70604af/deploy-status)
+
 The deployment uses Netlify environment variables for the public Supabase configuration and server-only secrets. Never commit <code>.env.local</code>, Supabase secret keys, Resend keys or cron tokens.
 
 ## Content and 3D assets
