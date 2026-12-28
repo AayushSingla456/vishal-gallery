@@ -1,0 +1,43 @@
+@import "tailwindcss";
+@theme {
+  --color-ivory: #f7f2ea;
+  --color-walnut: #4a2f22;
+  --color-brass: #b08d57;
+  --color-charcoal: #1f1d1b;
+  --font-display: "Cormorant Garamond Variable", Georgia, serif;
+  --font-sans: "Inter Variable", Arial, sans-serif;
+}
+body {
+  background: var(--color-ivory);
+  color: var(--color-charcoal);
+}
+h1,
+header {
+  color: var(--color-walnut);
+}
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  background: var(--color-walnut);
+  color: var(--color-ivory);
+  padding: 12px 24px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.action:hover {
+  background: var(--color-charcoal);
+}
+a[href^="tel"] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+}
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+.action:focus-visible {
+  outline-color: var(--color-charcoal);
+}
