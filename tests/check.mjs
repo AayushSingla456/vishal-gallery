@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import next from "next";
 import { createServer } from "node:http";
+process.env.SITE_URL = "https://store.example";
 const app = next({ dev: false });
 await app.prepare();
 const server = createServer(app.getRequestHandler());
@@ -10,6 +11,65 @@ const base = "http://127.0.0.1:" + server.address().port;
 let browser;
 try {
   browser = await chromium.launch({ channel: "chrome" });
+  const sitemap = await (await fetch(base + "/sitemap.xml")).text();
+  const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(
+    (match) => match[1],
+  );
+  const categories = urls.filter((url) => url.includes("?category="));
+  assert(categories.length > 0);
+  const titles = new Set();
+  const descriptions = new Set();
+  const audit = await browser.newPage({
+    viewport: { width: 360, height: 800 },
+    reducedMotion: "reduce",
+  });
+  for (const url of urls.filter((url) => !url.includes("/products/"))) {
+    const path = url.replace(process.env.SITE_URL, "");
+    const response = await audit.goto(base + path, {
+      waitUntil: "domcontentloaded",
+    });
+    assert.equal(response.status(), 200, path);
+    assert.equal(
+      await audit.locator("link[rel=canonical]").evaluate(link=>link.href),
+      url,
+    );
+    const title = await audit.title();
+    const description = await audit
+      .locator("meta[name=description]")
+      .getAttribute("content");
+    assert(title && !titles.has(title), path);
+    assert(description && !descriptions.has(description), path);
+    titles.add(title);
+    descriptions.add(description);
+    assert.equal(
+      await audit.locator("meta[name=robots][content*=noindex]").count(),
+      0,
+    );
+    assert(
+      await audit.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      path,
+    );
+    if (path === "/") {
+      const store = JSON.parse(
+        await audit
+          .locator('script[type="application/ld+json"]')
+          .first()
+          .textContent(),
+      );
+      assert.equal(store.address.postalCode, "121001");
+    }
+  }
+  const missing = await audit.goto(
+    base + "/collections?category=missing-category-test",
+  );
+  assert(
+    missing.status() === 404 ||
+      (await audit.locator("meta[name=robots][content*=noindex]").count()),
+  );
+  console.log("SEO checks passed for", titles.size, "pages");
+  await audit.close();
   for (const width of [360, 390, 1440]) {
     const page = await browser.newPage({
       viewport: { width, height: 850 },

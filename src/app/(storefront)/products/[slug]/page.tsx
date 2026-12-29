@@ -1,3 +1,4 @@
+import { pageInfo } from "@/lib/seo";
 import { catalogue, settings } from "@/lib/catalogue";
 import { signed } from "@/lib/server/data";
 import { notFound } from "next/navigation";
@@ -11,13 +12,14 @@ async function lookup({ params }: Props) {
 }
 export async function generateMetadata(props: Props) {
   const p = await lookup(props);
-  return {
-    title: p.name + " | Vishal Gallery Faridabad",
-    description: p.description || undefined,
-    alternates: process.env.SITE_URL
-      ? { canonical: "/products/" + p.slug }
-      : undefined,
-  };
+  return pageInfo(
+    "/products/" + p.slug,
+    p.name + " | Vishal Gallery Faridabad",
+    p.description?.trim() ||
+      "Ask Vishal Gallery in Faridabad about " +
+        p.name +
+        ", including measurements, price and current showroom availability.",
+  );
 }
 export default async function Page(props: Props) {
   const p = await lookup(props);

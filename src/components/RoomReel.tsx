@@ -157,7 +157,7 @@ export default function RoomReel({
             <span>{lines[0]}</span>
             <span>{lines[1]}</span>
           </h1>
-          <p>Discover furniture for every room at our Faridabad showroom.</p>
+          <p>Visit our furniture showroom in NIT Faridabad, at Nehru Ground.</p>
           <div className="links">
             <Link className="action" href="/collections">
               Explore collections

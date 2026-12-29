@@ -1,5 +1,10 @@
+import { pageInfo } from "@/lib/seo";
 import { settings } from "@/lib/catalogue";
-export const metadata = { title: "Privacy policy | Vishal Gallery" };
+export const metadata = pageInfo(
+  "/privacy-policy",
+  "Privacy policy | Vishal Gallery",
+  "Learn how Vishal Gallery handles contact details, furniture enquiries and showroom visit requests.",
+);
 export default async function Page() {
   const s = await settings();
   return (

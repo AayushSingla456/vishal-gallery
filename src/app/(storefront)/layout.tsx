@@ -2,7 +2,8 @@ import Pointer from "@/components/Pointer";
 import Link from "next/link";
 import { settings } from "@/lib/catalogue";
 import { formatPhone } from "@/lib/showroom";
-import { wa } from "@/lib/links";
+import { showroom } from "@/lib/showroom";
+import { wa, directions } from "@/lib/links";
 import "./store.css";
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -75,7 +76,21 @@ export default async function Layout({
             "@type": "FurnitureStore",
             name: "Vishal Gallery",
             telephone: s.phone,
-            address: s.address,
+            address:
+              s.address.trim() === showroom.address
+                ? {
+                    "@type": "PostalAddress",
+                    streetAddress: "6, Aryasamaj Road, Nehru Ground, NIT",
+                    addressLocality: "Faridabad",
+                    addressRegion: "Haryana",
+                    postalCode: "121001",
+                    addressCountry: "IN",
+                  }
+                : s.address,
+            hasMap: directions(s.address),
+            "@id": process.env.SITE_URL
+              ? new URL("/#showroom", process.env.SITE_URL).href
+              : undefined,
             url: process.env.SITE_URL,
             areaServed: ["Faridabad", "Delhi NCR"],
           }).replaceAll("<", "\\u003c"),

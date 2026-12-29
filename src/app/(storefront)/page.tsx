@@ -1,3 +1,4 @@
+import { pageInfo } from "@/lib/seo";
 import RoomReel from "@/components/RoomReel";
 import ChairStudy from "@/components/ChairStudy";
 import { existsSync } from "node:fs";
@@ -6,17 +7,11 @@ import Viewer from "@/components/Viewer";
 import { Categories, Visit, Photo } from "@/components/Store";
 import { photos, settings } from "@/lib/catalogue";
 import { directions } from "@/lib/links";
-export const metadata = {
-  alternates: process.env.SITE_URL
-    ? { canonical: process.env.SITE_URL }
-    : undefined,
-  openGraph: {
-    title: "Vishal Gallery | Furniture showroom in Faridabad",
-    description:
-      "Explore sofas, beds, dining sets, wardrobes and chairs at Nehru Ground, Faridabad.",
-    type: "website",
-  },
-};
+export const metadata = pageInfo(
+  "/",
+  "Furniture Showroom in Faridabad | Vishal Gallery",
+  "Visit Vishal Gallery at Nehru Ground, NIT Faridabad for sofas, beds, dining sets, wardrobes and chairs. Call or WhatsApp to check availability.",
+);
 export default async function Home() {
   const s = await settings();
   const [banners, showroom] = await Promise.all([

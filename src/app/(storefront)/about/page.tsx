@@ -1,7 +1,12 @@
+import { pageInfo } from "@/lib/seo";
 import Link from "next/link";
 import { Photo } from "@/components/Store";
 import { photos, settings } from "@/lib/catalogue";
-export const metadata = { title: "About Vishal Gallery | Faridabad" };
+export const metadata = pageInfo(
+  "/about",
+  "About Vishal Gallery | NIT Faridabad",
+  "Get ready for a visit to Vishal Gallery at Nehru Ground. Bring a floor plan or room measurements to compare furniture sizes and finishes in person.",
+);
 export default async function About() {
   const [photo] = await photos((await settings()).photos);
   return (
