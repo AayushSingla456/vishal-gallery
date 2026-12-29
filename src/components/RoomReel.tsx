@@ -1,4 +1,5 @@
 "use client";
+import FurnitureFilm from "./FurnitureFilm";
 import Viewer from "./Viewer";
 import Image from "next/image";
 import Link from "next/link";
@@ -100,11 +101,13 @@ export default function RoomReel({
 }) {
   const photos = banners.filter((b) => b.url);
   const slides = [
+    { url: "", alt_text: "Room inspiration" },
     { url: "", alt_text: "Curved seven-seater" },
     ...(photos.length ? photos : rooms),
   ];
   const [{ index, direction }, set] = useState({ index: 0, direction: 1 });
-  const lines = headlines[photos.length ? 0 : index] ?? headlines[0];
+  const lines =
+    headlines[photos.length || index === 0 ? 0 : index - 1] ?? headlines[0];
 
   function move(by: number) {
     if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: "instant" });
@@ -117,10 +120,18 @@ export default function RoomReel({
   return (
     <div className="sequence">
       <section
-        className={index === 0 ? "reel studio" : "reel room-shot"}
+        className={
+          index === 0
+            ? "reel cinema"
+            : index === 1
+              ? "reel studio"
+              : "reel room-shot"
+        }
         aria-label="Furniture and room gallery"
       >
         {index === 0 ? (
+          <FurnitureFilm />
+        ) : index === 1 ? (
           <div className="turntable">
             <Viewer mode="hero" src="/models/beige_sofa.glb">
               <Image
@@ -137,7 +148,7 @@ export default function RoomReel({
           <RoomShot
             key={index}
             slide={current}
-            index={index}
+            index={index - 1}
             direction={direction}
           />
         )}
@@ -146,15 +157,23 @@ export default function RoomReel({
             <span>{lines[0]}</span>
             <span>{lines[1]}</span>
           </h1>
-          <p>Explore sofas, beds and dining sets at our Faridabad showroom.</p>
+          <p>Discover furniture for every room at our Faridabad showroom.</p>
           <div className="links">
             <Link className="action" href="/collections">
               Explore collections
             </Link>
-            <a href={directions}>Get directions</a>
+            {index === 0 ? (
+              <button className="explore-space" onClick={() => move(1)}>
+                Explore in 3D
+              </button>
+            ) : index === 1 ? (
+              <button onClick={() => move(-1)}>Back to film</button>
+            ) : (
+              <a href={directions}>Get directions</a>
+            )}
           </div>
         </div>
-        {index === 0 && (
+        {index === 1 && (
           <div className="take" aria-hidden>
             <span>The lounge</span>
             <span>Linen upholstery</span>
@@ -176,7 +195,9 @@ export default function RoomReel({
             Scroll to explore
           </a>
           <div aria-live="polite">
-            {(index === 0 || !photos.length) && <small>[PLACEHOLDER] </small>}
+            {(index === 1 || (index > 1 && !photos.length)) && (
+              <small>[PLACEHOLDER] </small>
+            )}
             {current.alt_text}
           </div>
           {slides.length > 1 && (

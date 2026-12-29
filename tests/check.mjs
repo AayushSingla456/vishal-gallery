@@ -38,6 +38,20 @@ try {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
+    await page.keyboard.press("Tab");
+    assert(await page.locator("a:focus").count());
+    const film = page.locator(".furniture-film");
+    await page.waitForFunction(
+      () => document.querySelector(".furniture-film")?.currentTime > 0,
+    );
+    assert(Math.abs((await film.evaluate((v) => v.duration)) - 20) < 0.1);
+    await page.getByRole("button", { name: "Pause film" }).click();
+    for (let i = 0; i < 5; i++) {
+      await page.locator(".film-controls .chapter").nth(i).click();
+      assert(
+        Math.abs((await film.evaluate((v) => v.currentTime)) - 4 * i) < 0.1,
+      );
+    }
     // Wait for the actual model's first frame. The canvas alone can still be loading.
     if (
       await page.evaluate(() => {
@@ -50,6 +64,27 @@ try {
         );
       })
     ) {
+      const chair = page.locator('.chair-viewer[data-ready="true"] canvas');
+      await chair.waitFor({ timeout: 15000 });
+      const originalChair = await chair.elementHandle();
+      await page
+        .locator(".build")
+        .evaluate((el) =>
+          el.scrollIntoView({ block: "center", behavior: "instant" }),
+        );
+      await page
+        .locator(".build .canvas span:visible")
+        .first()
+        .waitFor({ timeout: 5000 });
+      await page.evaluate(() =>
+        window.scrollTo({ top: 0, behavior: "instant" }),
+      );
+      await page.waitForTimeout(400);
+      assert(
+        await originalChair.evaluate((el) => el.isConnected),
+        "Reuse the chair when leaving the section",
+      );
+      await page.getByRole("button", { name: "Explore in 3D" }).click();
       await page
         .locator(".studio[data-take] canvas")
         .waitFor({ timeout: 20000 });
@@ -73,9 +108,10 @@ try {
           "Preserve the scene when scrolling back",
         );
       }
+      await page.getByRole("button", { name: "Back to film" }).click();
+      await film.waitFor();
     }
-    await page.keyboard.press("Tab");
-    assert(await page.locator("a:focus").count());
+
     assert.deepEqual(errors, []);
     await page.goto(base + "/admin");
     assert.equal(new URL(page.url()).pathname, "/admin/login");

@@ -7,11 +7,26 @@ import {
   useGLTF,
   useProgress,
 } from "@react-three/drei";
-import { Suspense, useEffect, useMemo, useRef } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import HeroSet from "./HeroSet";
+const HeroSet = lazy(() => import("./HeroSet"));
 import type { Mode } from "./Viewer";
-function Model({ src, mode }: { src: string; mode: Mode }) {
+type SceneProps = {
+  src: string;
+  mode: Mode;
+  onReady?: (ready: boolean) => void;
+};
+function Model({ src, mode, onReady }: SceneProps) {
+  const invalidate = useThree((state) => state.invalidate);
+  const canvas = useThree((state) => state.gl.domElement);
+  const started = useRef(false);
+  useEffect(() => {
+    if (mode !== "chair") return;
+    const wake = () => invalidate();
+    canvas.addEventListener("pointermove", wake);
+    invalidate();
+    return () => canvas.removeEventListener("pointermove", wake);
+  }, [canvas, invalidate, mode]);
   const gltf = useGLTF(src, "/draco/");
   const root = useRef<THREE.Group>(null!);
   const progress = useRef({ t: 0 });
@@ -29,7 +44,7 @@ function Model({ src, mode }: { src: string; mode: Mode }) {
         LeftArm: [-0.65, 0, 0],
         RightArm: [0.65, 0, 0],
       };
-      if (src === "/sheen-chair.glb") {
+      if (src === "/sheen-chair-web.glb") {
         direction.SheenChair_fabric = [0, 0.63, 0];
         direction.SheenChair_label = direction.SheenChair_fabric;
         direction.SheenChair_metal = [0.55, -0.4, 0];
@@ -65,6 +80,7 @@ function Model({ src, mode }: { src: string; mode: Mode }) {
         gsap.registerPlugin(ScrollTrigger);
         const tween = gsap.to(progress.current, {
           t: 1,
+          onUpdate: () => invalidate(),
           ease: "none",
           scrollTrigger: {
             trigger: mode === "chair" ? ".build" : ".room",
@@ -83,8 +99,8 @@ function Model({ src, mode }: { src: string; mode: Mode }) {
       cancel = true;
       dispose();
     };
-  }, [mode]);
-  useFrame(({ pointer, clock, camera: baseCamera }, dt) => {
+  }, [mode, invalidate]);
+  useFrame(({ pointer, camera: baseCamera }, dt) => {
     const camera = baseCamera as THREE.PerspectiveCamera;
     if (mode === "product" || !root.current) return;
     const t = progress.current.t;
@@ -92,15 +108,18 @@ function Model({ src, mode }: { src: string; mode: Mode }) {
       THREE.MathUtils.smoothstep(t, 0.22, 0.47) *
       (1 - THREE.MathUtils.smoothstep(t, 0.55, 0.79));
     if (mode === "chair") {
+      if (!started.current) {
+        started.current = true;
+        requestAnimationFrame(() => onReady?.(true));
+      }
+      const target = 0.27 + pointer.x * 0.26 + t * 0.55;
       root.current.rotation.y = THREE.MathUtils.damp(
         root.current.rotation.y,
-        0.27 +
-          pointer.x * 0.26 +
-          Math.sin(clock.elapsedTime * 0.5) * 0.12 +
-          t * 0.55,
-        4,
-        dt,
+        target,
+        8,
+        Math.min(dt, 0.05),
       );
+      if (Math.abs(root.current.rotation.y - target) > 0.001) invalidate();
       const zoom = THREE.MathUtils.smoothstep(t, 0.69, 1);
       camera.position.z =
         (5.2 + spread * 1.15 - zoom * 2.4) / Math.min(1, camera.aspect);
@@ -180,9 +199,11 @@ function Label({
   });
   return <group ref={marker} />;
 }
-export default function Scene({ src, mode }: { src: string; mode: Mode }) {
+export default function Scene({ src, mode, onReady }: SceneProps) {
   // A download elsewhere on the page must not reconfigure the walkthrough canvas.
-  const loading = useProgress((state) => mode !== "hero" && state.active);
+  const loading = useProgress(
+    (state) => mode !== "hero" && mode !== "chair" && state.active,
+  );
   const roomDpr = Math.max(
     0.58,
     Math.min(
@@ -210,7 +231,7 @@ export default function Scene({ src, mode }: { src: string; mode: Mode }) {
             : [1, matchMedia("(pointer:coarse)").matches ? 1 : 1.35]
         }
         camera={{ position: [0, 0.28, 5.8], fov: 36 }}
-        frameloop={mode === "product" || mode === "hero" ? "demand" : "always"}
+        frameloop={"demand"}
         gl={{ antialias: true }}
       >
         <hemisphereLight
@@ -239,10 +260,14 @@ export default function Scene({ src, mode }: { src: string; mode: Mode }) {
             <HeroSet src={src} />
           ) : (
             <>
-              <Model src={src} mode={mode} />
+              <Model src={src} mode={mode} onReady={onReady} />
               <ContactShadows
                 frames={1}
-                position={[0, src === "/sheen-chair.glb" ? -1.03 : -1.24, 0]}
+                position={[
+                  0,
+                  src === "/sheen-chair-web.glb" ? -1.03 : -1.24,
+                  0,
+                ]}
                 opacity={0.46}
                 scale={6}
                 blur={2.5}

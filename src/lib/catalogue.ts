@@ -59,3 +59,27 @@ export async function photos(assets: Asset[]) {
     assets.map(async (a) => ({ ...a, url: await signed(a.file) })),
   );
 }
+
+export async function categoryPreviews() {
+  const db = client();
+  const [categories, products] = await Promise.all([
+    db
+      .from("categories")
+      .select("id,name,slug")
+      .order("position")
+      .throwOnError(),
+    db
+      .from("products")
+      .select("category_id,product_media!inner(storage_path,alt_text,position)")
+      .eq("product_media.kind", "photo")
+      .order("name")
+      .order("position", { referencedTable: "product_media" })
+      .limit(1, { referencedTable: "product_media" })
+      .throwOnError(),
+  ]);
+  return categories.data.map((category) => ({
+    ...category,
+    cover: products.data.find((p) => p.category_id === category.id)
+      ?.product_media[0],
+  }));
+}

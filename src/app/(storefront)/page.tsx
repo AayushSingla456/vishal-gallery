@@ -19,11 +19,13 @@ export const metadata = {
 };
 export default async function Home() {
   const s = await settings();
-  const banners = await photos(s.banners),
-    showroom = await photos(s.photos);
+  const [banners, showroom] = await Promise.all([
+    photos(s.banners),
+    photos(s.photos),
+  ]);
   const chair = existsSync("public/models/chair.glb")
     ? "/models/chair.glb"
-    : "/sheen-chair.glb";
+    : "/sheen-chair-web.glb";
   const room = existsSync("public/models/room.glb")
     ? "/models/room.glb"
     : undefined;
@@ -36,7 +38,7 @@ export default async function Home() {
           <div>
             <h2>Inside the chair</h2>
             <p>Scroll to take the chair apart and bring it back together.</p>
-            {chair === "/sheen-chair.glb" && (
+            {chair === "/sheen-chair-web.glb" && (
               <small>[PLACEHOLDER] Demo chair</small>
             )}
           </div>

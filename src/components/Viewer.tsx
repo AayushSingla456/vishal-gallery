@@ -1,5 +1,6 @@
 "use client";
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
+import { preload } from "react-dom";
 import dynamic from "next/dynamic";
 const Scene = dynamic(() => import("./Scene"), {
   ssr: false,
@@ -15,10 +16,17 @@ function webGLAvailable() {
   return supported;
 }
 export type Mode = "hero" | "chair" | "room" | "product";
-class Safe extends Component<{ children: ReactNode; fallback: ReactNode }> {
+class Safe extends Component<{
+  children: ReactNode;
+  fallback: ReactNode;
+  onError?: () => void;
+}> {
   state = { error: false };
   static getDerivedStateFromError() {
     return { error: true };
+  }
+  componentDidCatch() {
+    this.props.onError?.();
   }
   render() {
     return this.state.error ? this.props.fallback : this.props.children;
@@ -35,6 +43,7 @@ export default function Viewer({
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [load, set] = useState(false);
+  const [ready, setReady] = useState(false);
   const [show, setShow] = useState(true);
   useEffect(() => {
     const el = box.current;
@@ -55,16 +64,39 @@ export default function Viewer({
     if (mode === "hero") el.dataset.cinematic = "true";
     const observer = new IntersectionObserver(
       ([entry]) => {
+        if (mode === "chair") {
+          if (!entry.isIntersecting) return;
+          observer.disconnect();
+          if (src === "/sheen-chair-web.glb") {
+            // Start the binary alongside the renderer chunk. GLTFLoader uses CORS fetch.
+            preload(src, { as: "fetch", crossOrigin: "anonymous" });
+          }
+          set(true);
+          return;
+        }
         set(entry.isIntersecting);
         // The walkthrough sleeps between input events. Keep its GPU resources
         // when scrolling down so returning does not replay assembly or compile shaders.
         if (mode === "hero" && entry.isIntersecting) observer.disconnect();
       },
-      { rootMargin: mode === "chair" ? "0px" : "220px" },
+      { rootMargin: mode === "chair" ? "1100px" : "220px" },
     );
     observer.observe(el);
     return () => observer.disconnect();
   }, [src, mode]);
+  if (mode === "chair")
+    return (
+      <div className="viewer chair-viewer" ref={box} data-ready={ready}>
+        {children}
+        {load && src && (
+          <Safe key={src} fallback={null} onError={() => setReady(false)}>
+            <div className="chair-render">
+              <Scene mode="chair" src={src} onReady={setReady} />
+            </div>
+          </Safe>
+        )}
+      </div>
+    );
   return (
     <div ref={box} className="viewer">
       {load && src && show ? (

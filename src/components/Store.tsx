@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { catalogue, settings } from "@/lib/catalogue";
+import { catalogue, categoryPreviews, settings } from "@/lib/catalogue";
 import { formatPhone } from "@/lib/showroom";
 import { directions, wa, price } from "@/lib/links";
 import { signed } from "@/lib/server/data";
@@ -69,16 +69,13 @@ function Reference({ slug, name }: { slug: string; name: string }) {
   );
 }
 export async function Categories() {
-  const { categories, products } = await catalogue();
+  const categories = await categoryPreviews();
   return (
     <section className="section categories">
       <h2>Our collections</h2>
       <div className="rail">
         {categories.map(async (c, i) => {
-          const path = products
-            .filter((p) => p.category_id === c.id)
-            .flatMap((p) => p.product_media)
-            .find((m) => m.kind === "photo");
+          const path = c.cover;
           const photoUrl = path ? await signed(path.storage_path) : undefined;
           return (
             <Link key={c.id} href={"/collections?category=" + c.slug}>

@@ -16,6 +16,6 @@ The local models, photograph and texture sources are listed in [furniture credit
 
 # Demo chair
 
-[Sheen Chair by Eric Chadwick for Wayfair, LLC (2020)](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/SheenChair), released under CC0 1.0. Authored in 3ds Max. The unmodified binary is stored at public/sheen-chair.glb. It is a demonstration only.
+[Sheen Chair by Eric Chadwick for Wayfair, LLC (2020)](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/SheenChair), released under CC0 1.0. Authored in 3ds Max. The original is stored at public/sheen-chair.glb. The homepage uses public/sheen-chair-web.glb with Meshopt geometry, WebP textures up to 768 pixels and only the default materials. It is a demonstration only.
 
 Add the showroom's own chair as public/models/chair.glb with top-level parts named Seat, Backrest, Frame, LeftArm and RightArm. Supply public/models/room.glb for the living room sequence.

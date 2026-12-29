@@ -727,3 +727,11 @@
   }
   .studio .reelbar { z-index: 2; }
 }
+/* Reserve the same space through hydration, model decoding and the first GPU frame. */
+.chair-viewer {position:relative;height:clamp(350px,52vw,640px)}
+.chair-viewer .study {height:100%;display:flex;flex-direction:column;justify-content:center}
+.chair-viewer .study svg {min-height:0;flex:1}
+.chair-render {position:absolute; inset:0; opacity:0; pointer-events:none; transition:opacity .2s}
+.chair-render .canvas{height:100%}
+.chair-viewer[data-ready=true] .chair-render {opacity:1;pointer-events:auto}
+.chair-viewer[data-ready=true] .study {visibility:hidden}
