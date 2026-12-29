@@ -1,3 +1,4 @@
+import "./homepage.css";
 import { pageInfo } from "@/lib/seo";
 import RoomReel from "@/components/RoomReel";
 import ChairStudy from "@/components/ChairStudy";
@@ -31,8 +32,10 @@ export default async function Home() {
       <div className="chair-story" id="craft">
         <section className="pair build">
           <div>
-            <h2>Inside the chair</h2>
-            <p>Scroll to take the chair apart and bring it back together.</p>
+            <h2>How a chair fits together</h2>
+            <p>
+              Scroll to see how the upholstery, frame and base fit together.
+            </p>
             {chair === "/sheen-chair-web.glb" && (
               <small>[PLACEHOLDER] Demo chair</small>
             )}
@@ -46,10 +49,11 @@ export default async function Home() {
             <Photo url="/cloth.webp" alt="Close-up of fabric upholstery" />
           </div>
           <div>
-            <h2>Wood &amp; fabric</h2>
+            <h2>Wood &amp; upholstery</h2>
             <p>
-              Bring a colour swatch to the showroom and compare it with the wood
-              tones and fabrics in person.
+              Bring a curtain swatch or a photo of your flooring. Hold it beside
+              the upholstery and wood finishes to see how the colours work
+              together.
             </p>
             <small>[PLACEHOLDER] Fabric detail</small>
           </div>
@@ -64,17 +68,22 @@ export default async function Home() {
           {!room && <small>[PLACEHOLDER] Room study</small>}
         </div>
       </section>
-      <Categories />
+      <Categories home />
       <section className="section showroom">
-        <h2>Inside Vishal Gallery</h2>
+        <h2>
+          {showroom.length ? "Inside Vishal Gallery" : "Before you visit"}
+        </h2>
         {showroom.length ? (
           showroom.map((a) => (
             <Photo key={a.file} url={a.url} alt={a.alt_text} />
           ))
         ) : (
           <div className="show-address">
-            <p>{s.address}</p>
-            <a href={directions(s.address)}>Get directions</a>
+            <p>
+              Measure your wall and the narrowest doorway on the way in. Bring
+              both measurements and a photo of the room to Nehru Ground.
+            </p>
+            <a href="#visit">View hours and directions</a>
             <small>[PLACEHOLDER] Showroom photography</small>
           </div>
         )}

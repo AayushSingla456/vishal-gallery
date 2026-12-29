@@ -8,7 +8,7 @@ export default function ChairStudy() {
   return (
     <div className="study" onPointerLeave={() => set("Chair")}>
       <svg
-        viewBox="0 -50 400 408"
+        viewBox="34 -32 332 374"
         role="img"
         aria-label="Illustrated chair assembly"
       >

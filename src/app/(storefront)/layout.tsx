@@ -1,3 +1,4 @@
+import ShowroomMenu from "@/components/ShowroomMenu";
 import Pointer from "@/components/Pointer";
 import Link from "next/link";
 import { settings } from "@/lib/catalogue";
@@ -66,6 +67,7 @@ export default async function Layout({
               WhatsApp
             </a>
           )}
+          <ShowroomMenu />
         </div>
       </header>
       <script

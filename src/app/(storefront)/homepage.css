@@ -1,0 +1,306 @@
+/* Homepage only. Keep the bottom 64px clear for the hosting badge. */
+.menu-trigger,
+#showroom-menu {
+  display: none;
+}
+.store:has(.sequence) {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.store:has(.sequence) :is(.action, .chat, .choice button, .opening button) {
+  border-radius: 8px;
+}
+.store:has(.sequence) :is(button, a):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+.store .sequence .opening h1 {
+  font-size: clamp(56px, 6.3vw, 104px);
+  line-height: 1.02;
+}
+.sequence .opening p {
+  max-width: 40ch;
+  margin: 24px 0;
+}
+.sequence .opening .links {
+  gap: 16px;
+  margin-top: 24px;
+}
+.sequence .opening .links :is(.action, button) {
+  min-height: 48px;
+  padding: 12px 20px;
+}
+.store .sequence .reel .reelbar,
+.sequence .film-controls {
+  bottom: max(68px, env(safe-area-inset-bottom));
+}
+.sequence .steps {
+  gap: 8px;
+}
+.sequence .steps button:first-of-type {
+  margin-left: 8px;
+}
+.sequence .steps small {
+  font-size: 13px;
+  margin-right: 4px;
+}
+.sequence .cinema .reelbar [aria-live] {
+  display: none;
+}
+.sequence .film-controls {
+  width: min(55%, 760px);
+}
+.chapter-caption {
+  position: absolute;
+  left: 64px;
+  bottom: 48px;
+  font-size: 12px;
+  color: var(--paper);
+}
+.sequence .chapter:after {
+  background: #e6c487;
+}
+.sequence .chapter[aria-current]:before {
+  background: var(--color-brass);
+}
+.sequence .chapter {
+  color: var(--paper);
+}
+.chair-story .build {
+  padding-block: clamp(48px, 5vw, 80px);
+}
+.chair-story .chair-viewer {
+  height: clamp(360px, 40vw, 560px);
+}
+.chair-story .chair-render .canvas {
+  height: 100%;
+}
+.chair-story .study svg {
+  max-height: 100%;
+  overflow: visible;
+}
+.chair-story .study {
+  gap: 16px;
+}
+.chair-story .study .choice {
+  position: relative;
+}
+.chair-story .study button {
+  min-height: 44px;
+}
+.chair-story small,
+.room + .categories .collection-note {
+  color: #6d5547;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.collection-note {
+  display: block;
+  margin-top: 16px;
+}
+.room + .categories .rail h3 {
+  display: flex;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.room + .categories .rail h3:after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--color-brass);
+  margin-left: 16px;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.room + .categories .rail a:is(:hover, :focus-visible) h3:after,
+main:has(.chapter[data-collection="sofas"][aria-current])
+  .rail
+  [data-category="sofas"]
+  h3:after,
+main:has(.chapter[data-collection="dining-sets"][aria-current])
+  .rail
+  [data-category="dining-sets"]
+  h3:after,
+main:has(.chapter[data-collection="chairs"][aria-current])
+  .rail
+  [data-category="chairs"]
+  h3:after,
+main:has(.chapter[data-collection="wardrobes"][aria-current])
+  .rail
+  [data-category="wardrobes"]
+  h3:after,
+main:has(.chapter[data-collection="beds"][aria-current])
+  .rail
+  [data-category="beds"]
+  h3:after {
+  transform: scaleX(1);
+}
+.room + .categories .rail .crop {
+  background: var(--rule);
+}
+.room + .categories .rail a:hover :is(img, .crop) {
+  transform: none;
+}
+.showroom .show-address p {
+  max-width: 56ch;
+}
+.showroom .show-address a {
+  border-bottom: 1px solid var(--color-brass);
+  padding-block: 12px;
+}
+.showroom + .visit .links a {
+  padding-block: 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .room + .categories .rail h3:after {
+    transition: transform 0.32s var(--ease);
+  }
+}
+@media (max-width: 1100px) {
+  .sequence .film-controls {
+    width: 56%;
+    gap: 8px;
+  }
+  .chapter-caption {
+    left: 56px;
+  }
+  .sequence .reelbar {
+    gap: 12px;
+  }
+  .sequence .steps .meter {
+    display: none;
+  }
+  .sequence .steps span:after {
+    content: " /";
+  }
+}
+@media (max-width: 800px) {
+  .sequence .reel.cinema {
+    padding-top: max(128px, 17svh);
+    padding-bottom: 232px;
+  }
+  .sequence .reel .opening h1 {
+    font-size: clamp(36px, 10.6vw, 72px);
+  }
+  .sequence .opening p {
+    font-size: 15px;
+    margin: 16px 0;
+  }
+  .sequence .opening .links {
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .sequence .opening .links :is(.action, button) {
+    min-height: 44px;
+    padding: 12px;
+    font-size: 13px;
+  }
+  .sequence .film-controls {
+    bottom: calc(max(68px, env(safe-area-inset-bottom)) + 56px);
+    width: auto;
+    gap: 8px;
+  }
+  .sequence .chapter-caption {
+    left: 0;
+    bottom: 44px;
+  }
+  .sequence .film-controls .chapter {
+    font-size: clamp(11px, 3.1vw, 14px);
+  }
+  .sequence .cinema:after {
+    background: linear-gradient(
+      180deg,
+      #150d09d9,
+      #20130896 40%,
+      #1a110a38 59%,
+      #150d09ed 94%
+    );
+  }
+  .sequence .steps button {
+    width: 44px;
+    height: 44px;
+  }
+  .sequence .reelbar {
+    font-size: 12px;
+  }
+  .sequence .reelbar [aria-live] {
+    overflow-wrap: anywhere;
+  }
+  .sequence .steps {
+    flex-shrink: 0;
+  }
+  .sequence :is(.room-shot, .studio) .steps small {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .store:has(.sequence) .mast {
+    flex-wrap: nowrap;
+    gap: 4px;
+    padding-block: 8px;
+  }
+  .store:has(.sequence) .mast > nav {
+    display: none;
+  }
+  .mast .menu-trigger {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+  }
+  .mast #showroom-menu:popover-open {
+    position: fixed;
+    inset: 64px var(--pad) auto auto;
+    margin: 0;
+    display: grid;
+    width: min(280px, 88vw);
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 8px;
+    gap: 0;
+    padding: 8px 20px;
+  }
+  #showroom-menu a {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  #showroom-menu a:last-child {
+    border: 0;
+  }
+  .store:has(.sequence) .mast .contact-links {
+    gap: 0;
+  }
+  .store:has(.sequence) .mast .chat {
+    padding: 12px 8px;
+    border: 0;
+  }
+  .store:has(.sequence) .mast .brand {
+    font-size: clamp(21px, 6.2vw, 28px);
+    gap: 4px;
+  }
+  .chair-story .build {
+    gap: 16px;
+  }
+  .chair-story .chair-viewer {
+    height: 344px;
+  }
+  .chair-story .study button {
+    padding: 8px 10px;
+  }
+  .showroom .show-address {
+    gap: 8px;
+  }
+}
+@media (max-width: 360px) {
+  .store:has(.sequence) .brand svg {
+    display: none;
+  }
+  .sequence .film-controls {
+    gap: 4px;
+  }
+  .sequence .steps {
+    gap: 4px;
+  }
+  .chair-story .study button {
+    padding: 8px 6px;
+  }
+}

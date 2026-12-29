@@ -1,7 +1,7 @@
 export const showroom = {
-  phone: "+917015786709",
+  phone: "+918607272173",
   address: "6, Aryasamaj Road, Nehru Ground, NIT, Faridabad, Haryana 121001",
-  whatsapp: null,
+  whatsapp: "+918607272173",
   hours: null,
 };
 export function formatPhone(phone: string) {

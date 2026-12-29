@@ -57,37 +57,59 @@ const examples: Record<string, string> = {
   wardrobes: "wardrobe",
   chairs: "chair",
 };
-function Reference({ slug, name }: { slug: string; name: string }) {
+function Reference({
+  slug,
+  name,
+  shared = false,
+}: {
+  slug: string;
+  name: string;
+  shared?: boolean;
+}) {
   const file = examples[slug];
   return file ? (
     <>
       <Photo url={"/" + file + ".webp"} alt={name + " inspiration"} />
-      <small>[PLACEHOLDER]</small>
+      {!shared && <small>[PLACEHOLDER] Room example</small>}
     </>
   ) : (
     <Slot label={name} />
   );
 }
-export async function Categories() {
+export async function Categories({ home = false }: { home?: boolean } = {}) {
   const categories = await categoryPreviews();
+  const shared =
+    home &&
+    categories.length > 0 &&
+    categories.every((c) => !c.cover && examples[c.slug]);
   return (
     <section className="section categories">
       <h2>Our collections</h2>
+      {shared && (
+        <small className="collection-note">
+          [PLACEHOLDER] Room examples for these collections. Ask us what’s on
+          display today.
+        </small>
+      )}
       <div className="rail">
         {categories.map(async (c, i) => {
           const path = c.cover;
           const photoUrl = path ? await signed(path.storage_path) : undefined;
           return (
-            <Link key={c.id} href={"/collections?category=" + c.slug}>
+            <Link
+              key={c.id}
+              data-category={c.slug}
+              href={"/collections?category=" + c.slug}
+            >
               <div className="crop">
                 {path ? (
                   <Photo url={photoUrl} alt={path.alt_text || c.name} />
                 ) : (
-                  <Reference slug={c.slug} name={c.name} />
+                  <Reference slug={c.slug} name={c.name} shared={shared} />
                 )}
               </div>
               <h3>
-                <small>0{i + 1}</small> {c.name}
+                <small>{String(i + 1).padStart(2, "0")}</small> {c.name}
               </h3>
             </Link>
           );

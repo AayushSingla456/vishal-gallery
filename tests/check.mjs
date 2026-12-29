@@ -30,7 +30,7 @@ try {
     });
     assert.equal(response.status(), 200, path);
     assert.equal(
-      await audit.locator("link[rel=canonical]").evaluate(link=>link.href),
+      await audit.locator("link[rel=canonical]").evaluate((link) => link.href),
       url,
     );
     const title = await audit.title();
@@ -81,7 +81,7 @@ try {
     await page.goto(base);
     assert.equal(
       await page.locator('a[href^="tel"]').first().getAttribute("href"),
-      "tel:+917015786709",
+      "tel:+918607272173",
     );
     assert(
       await page.evaluate(async () => {
@@ -100,6 +100,20 @@ try {
     );
     await page.keyboard.press("Tab");
     assert(await page.locator("a:focus").count());
+    const clearance = await page
+      .locator(".reel")
+      .evaluate(
+        (hero) =>
+          hero.getBoundingClientRect().bottom -
+          hero.querySelector(".reelbar").getBoundingClientRect().bottom,
+      );
+    assert(clearance >= 64, "Keep gallery controls clear of the hosting badge");
+    if (width < 500) {
+      await page.getByRole("button", { name: "Menu", exact: true }).click();
+      await page.locator("#showroom-menu a").first().waitFor();
+      await page.keyboard.press("Escape");
+      assert(!(await page.locator("#showroom-menu").isVisible()));
+    }
     const film = page.locator(".furniture-film");
     await page.waitForFunction(
       () => document.querySelector(".furniture-film")?.currentTime > 0,

@@ -116,10 +116,12 @@ export default function FurnitureFilm() {
               />
             </svg>
           </button>
+          <span className="chapter-caption">Film chapters</span>
           {chapters.map((name, i) => (
             <button
               key={name}
               className="chapter"
+              data-collection={name.toLowerCase().replace(" ", "-")}
               aria-current={active === i ? "true" : undefined}
               onClick={() => jump(i)}
             >

@@ -15,7 +15,7 @@ const rooms = [
 ];
 const shots = ["glide", "dolly", "rise"];
 const headlines = [
-  ["Furniture for", "the way you live"],
+  ["Furnish your home", "in Faridabad"],
   ["Room to", "unwind"],
   ["Gather around", "the table"],
   ["A quieter", "end to the day"],
@@ -101,13 +101,16 @@ export default function RoomReel({
 }) {
   const photos = banners.filter((b) => b.url);
   const slides = [
-    { url: "", alt_text: "Room inspiration" },
+    { url: "", alt_text: "Furniture film" },
     { url: "", alt_text: "Curved seven-seater" },
     ...(photos.length ? photos : rooms),
   ];
   const [{ index, direction }, set] = useState({ index: 0, direction: 1 });
   const lines =
-    headlines[photos.length || index === 0 ? 0 : index - 1] ?? headlines[0];
+    index === 1
+      ? ["A seven-seat", "living room"]
+      : (headlines[photos.length || index === 0 ? 0 : index - 1] ??
+        headlines[0]);
 
   function move(by: number) {
     if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: "instant" });
@@ -157,10 +160,13 @@ export default function RoomReel({
             <span>{lines[0]}</span>
             <span>{lines[1]}</span>
           </h1>
-          <p>Visit our furniture showroom in NIT Faridabad, at Nehru Ground.</p>
+          <p>
+            Compare fabrics, finishes and sizes at our showroom in Nehru Ground,
+            NIT.
+          </p>
           <div className="links">
             <Link className="action" href="/collections">
-              Explore collections
+              View collections
             </Link>
             {index === 0 ? (
               <button className="explore-space" onClick={() => move(1)}>
@@ -201,7 +207,8 @@ export default function RoomReel({
             {current.alt_text}
           </div>
           {slides.length > 1 && (
-            <div className="steps">
+            <div className="steps" role="group" aria-label="Room gallery">
+              <small>Gallery</small>
               <span>{String(index + 1).padStart(2, "0")}</span>
               <div className="meter">
                 <div
@@ -218,8 +225,10 @@ export default function RoomReel({
                   onClick={() => move(dir)}
                 >
                   <svg
-                    width="22"
-                    height="20"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 22 20"
+                    strokeWidth="1.5"
                     fill="none"
                     stroke="currentColor"
                     aria-hidden
