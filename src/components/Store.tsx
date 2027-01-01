@@ -8,7 +8,7 @@ import Image from "next/image";
 export function Slot({ label }: { label: string }) {
   return (
     <div className="slot">
-      <span>[PLACEHOLDER] · {label}</span>
+      <span>{label} · Ask us for photos</span>
     </div>
   );
 }
@@ -26,15 +26,13 @@ export async function Visit() {
       <div>
         <h2>Visit our showroom</h2>
         <address>{s.address}</address>
-        <p>Open {s.hours || "[PLACEHOLDER]"}</p>
+        <p>{s.hours ? "Open " + s.hours : "Call to check today’s opening hours."}</p>
         <a href={"tel:" + s.phone}>{formatPhone(s.phone)}</a>
         <div className="links">
           <a href={directions(s.address)}>Get directions</a>
           {s.whatsapp ? (
             <a href={wa(s.whatsapp)}>WhatsApp</a>
-          ) : (
-            <span>WhatsApp [PLACEHOLDER]</span>
-          )}
+          ) : null}
         </div>
         <iframe
           title="Map of Vishal Gallery in Faridabad"
@@ -70,7 +68,7 @@ function Reference({
   return file ? (
     <>
       <Photo url={"/" + file + ".webp"} alt={name + " inspiration"} />
-      {!shared && <small>[PLACEHOLDER] Room example</small>}
+      {!shared && <small>Room inspiration</small>}
     </>
   ) : (
     <Slot label={name} />
@@ -87,8 +85,7 @@ export async function Categories({ home = false }: { home?: boolean } = {}) {
       <h2>Our collections</h2>
       {shared && (
         <small className="collection-note">
-          [PLACEHOLDER] Room examples for these collections. Ask us what’s on
-          display today.
+          These rooms show styling ideas. Ask us what’s on display today.
         </small>
       )}
       <div className="rail">

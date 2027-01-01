@@ -27,9 +27,9 @@ export default async function Page() {
         receives the selected details when you open its link. These services
         have their own privacy policies.
       </p>
-      <p>Enquiry retention period · [PLACEHOLDER]</p>
       <p>
-        For access, corrections, deletion requests or to stop follow-up, call{" "}
+        To ask how long we keep your enquiry, request access, corrections or
+        deletion, or stop follow-up, call{" "}
         <a href={"tel:" + s.phone}>{s.phone}</a> or visit {s.address}.
       </p>
     </section>

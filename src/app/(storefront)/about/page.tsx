@@ -30,7 +30,7 @@ export default async function About() {
           url={photo?.url || "/chair.webp"}
           alt={photo?.alt_text || "Reading corner"}
         />
-        {!photo && <small>[PLACEHOLDER] Interior study</small>}
+        {!photo && <small>Room inspiration</small>}
       </div>
     </section>
   );

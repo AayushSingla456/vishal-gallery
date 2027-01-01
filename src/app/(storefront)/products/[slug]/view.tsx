@@ -45,7 +45,7 @@ export default function ProductView({
               alt={pic.alt_text}
             />
           ) : (
-            <div className="slot">[PLACEHOLDER] Product photo</div>
+            <div className="slot">Contact the showroom for photos of {p.name}.</div>
           )}
         </Viewer>
         <div className="links">
@@ -71,7 +71,7 @@ export default function ProductView({
           Width × depth × height ·{" "}
           {p.dimensions_mm
             ? p.dimensions_mm.join(" × ") + " mm"
-            : "[PLACEHOLDER]"}
+            : "Ask the showroom for measurements"}
         </p>
         {v && (
           <>
@@ -126,9 +126,7 @@ export default function ProductView({
             >
               Enquire on WhatsApp
             </button>
-          ) : (
-            <span>WhatsApp [PLACEHOLDER]</span>
-          )}
+          ) : null}
         </div>
         <Enquiry product={p.id} variant={v?.id} />
       </div>

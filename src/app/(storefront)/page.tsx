@@ -37,7 +37,7 @@ export default async function Home() {
               Scroll to see how the upholstery, frame and base fit together.
             </p>
             {chair === "/sheen-chair-web.glb" && (
-              <small>[PLACEHOLDER] Demo chair</small>
+              <small>Illustrative model showing the chair’s construction</small>
             )}
           </div>
           <Viewer mode="chair" src={chair}>
@@ -55,7 +55,6 @@ export default async function Home() {
               the upholstery and wood finishes to see how the colours work
               together.
             </p>
-            <small>[PLACEHOLDER] Fabric detail</small>
           </div>
         </section>
       </div>
@@ -65,7 +64,7 @@ export default async function Home() {
         </Viewer>
         <div>
           <h2>In the living room</h2>
-          {!room && <small>[PLACEHOLDER] Room study</small>}
+          {!room && <small>Room inspiration</small>}
         </div>
       </section>
       <Categories home />
@@ -84,7 +83,6 @@ export default async function Home() {
               both measurements and a photo of the room to Nehru Ground.
             </p>
             <a href="#visit">View hours and directions</a>
-            <small>[PLACEHOLDER] Showroom photography</small>
           </div>
         )}
       </section>

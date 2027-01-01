@@ -202,7 +202,7 @@ export default function RoomReel({
           </a>
           <div aria-live="polite">
             {(index === 1 || (index > 1 && !photos.length)) && (
-              <small>[PLACEHOLDER] </small>
+              <small>Room inspiration · </small>
             )}
             {current.alt_text}
           </div>
